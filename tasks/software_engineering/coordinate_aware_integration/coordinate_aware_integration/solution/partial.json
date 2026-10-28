@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "name": "partial",
+  "steps": [
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 700
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":%delete _"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>i"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "\"\"\"Coordinate-aware integration limited to the first axis.\"\"\"<cr><cr>from __future__ import annotations<cr><cr>from dataclasses import dataclass<cr><cr>from src.layout import axis_series<cr>from src.selections import slice_series<cr><cr><cr>@dataclass(frozen=True)<cr>class Coordinate:<cr>    dimension: str<cr>    values: tuple[float, ...]<cr><cr><cr>@dataclass(frozen=True)<cr>class LabeledGrid:<cr>    dimensions: tuple[str, str]<cr>    values: tuple[tuple[float, ...], ...]<cr>    coordinates: dict[str, Coordinate]<cr><cr><cr>def integrate(<cr>    grid: LabeledGrid,<cr>    coordinate_name: str,<cr>    selection: slice = slice(None),<cr>) -> tuple[float, ...]:<cr>    coordinate = grid.coordinates[coordinate_name]<cr>    axis = grid.dimensions.index(coordinate.dimension)<cr>    result: list[float] = []<cr>    for values in axis_series(grid.values, axis):<cr>        values, coordinates = slice_series(<cr>            values,<cr>            coordinate.values,<cr>            selection,<cr>        )<cr>        total = 0.0<cr>        for index in range(len(coordinates) - 1):<cr>            delta = coordinates[index + 1] - coordinates[index]<cr>            total += delta * (values[index] + values[index + 1]) / 2<cr>        result.append(total)<cr>    return tuple(result)<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":write"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":edit src/layout.py"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":%delete _"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>i"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "\"\"\"Axis layout limited to the first dimension.\"\"\"<cr><cr>from __future__ import annotations<cr><cr><cr>def axis_series(<cr>    values: tuple[tuple[float, ...], ...],<cr>    axis: int,<cr>) -> tuple[tuple[float, ...], ...]:<cr>    if axis != 0:<cr>        raise NotImplementedError(\"only the first axis is supported\")<cr>    return tuple(<cr>        tuple(row[column] for row in values) for column in range(len(values[0]))<cr>    )<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":write"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":edit src/selections.py"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":%delete _"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>i"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "\"\"\"Apply forward slices before integration.\"\"\"<cr><cr>from __future__ import annotations<cr><cr><cr>def slice_series(<cr>    values: tuple[float, ...],<cr>    coordinates: tuple[float, ...],<cr>    selection: slice,<cr>) -> tuple[tuple[float, ...], tuple[float, ...]]:<cr>    selected_values = values[selection]<cr>    selected_coordinates = coordinates[selection]<cr>    if len(selected_values) <lt> 2:<cr>        raise ValueError(\"integration requires at least two selected points\")<cr>    return selected_values, selected_coordinates<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":write"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>1"
+        }
+      },
+      "settleMs": 2600
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>2"
+        }
+      },
+      "settleMs": 900
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "R"
+        }
+      },
+      "settleMs": 700
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "2"
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<space>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "j<space>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "j<space>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "c"
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "fix: integrate by coordinate dimension"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 1000
+    }
+  ]
+}

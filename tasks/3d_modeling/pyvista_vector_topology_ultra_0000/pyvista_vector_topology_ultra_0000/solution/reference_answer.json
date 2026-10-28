@@ -1,0 +1,9 @@
+{
+  "critical_point_count": 8,
+  "sink": "LMM",
+  "source": "HMM",
+  "one_unstable": "LLM,LML,MMH",
+  "two_unstable": "LLL,MLH,MMM",
+  "spirals": "HMM:out,LML:in,LMM:in",
+  "outgoing_axes": "LLM=Y,LML=Z,MMH=Y"
+}

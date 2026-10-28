@@ -1,0 +1,116 @@
+theme: dark
+
+runcharts:
+  - title: LATENCY / SLO - FLEET A
+    position: [[0, 0], [40, 16]]
+    rate-ms: 500
+    scale: 0
+    legend:
+      enabled: true
+      details: false
+    items:
+      - label: edge
+        color: 196
+        sample: cat /run/sampler/v/edge
+      - label: search
+        color: 46
+        sample: cat /run/sampler/v/search
+      - label: ship
+        color: 39
+        sample: cat /run/sampler/v/ship
+      - label: auth
+        color: 226
+        sample: cat /run/sampler/v/auth
+      - label: SLO
+        color: 250
+        sample: echo 100
+  - title: LATENCY / SLO - FLEET B
+    position: [[40, 0], [40, 16]]
+    rate-ms: 750
+    scale: 0
+    legend:
+      enabled: true
+      details: false
+    items:
+      - label: stock
+        color: 201
+        sample: cat /run/sampler/v/stock
+      - label: catalog
+        color: 51
+        sample: cat /run/sampler/v/catalog
+      - label: tax
+        color: 208
+        sample: cat /run/sampler/v/tax
+      - label: geo
+        color: 118
+        sample: cat /run/sampler/v/geo
+      - label: SLO
+        color: 250
+        sample: echo 100
+  - title: LATENCY / SLO - FLEET C
+    position: [[0, 16], [40, 16]]
+    rate-ms: 1000
+    scale: 0
+    legend:
+      enabled: true
+      details: false
+    items:
+      - label: media
+        color: 160
+        sample: cat /run/sampler/v/media
+      - label: ledger
+        color: 45
+        sample: cat /run/sampler/v/ledger
+      - label: notify
+        color: 220
+        sample: cat /run/sampler/v/notify
+      - label: pay
+        color: 141
+        sample: cat /run/sampler/v/pay
+      - label: SLO
+        color: 250
+        sample: echo 100
+  - title: LATENCY / SLO - FLEET D
+    position: [[40, 16], [40, 16]]
+    rate-ms: 1000
+    scale: 0
+    legend:
+      enabled: true
+      details: false
+    items:
+      - label: cart
+        color: 203
+        sample: cat /run/sampler/v/cart
+      - label: reviews
+        color: 34
+        sample: cat /run/sampler/v/reviews
+      - label: fraud
+        color: 214
+        sample: cat /run/sampler/v/fraud
+      - label: pricing
+        color: 75
+        sample: cat /run/sampler/v/pricing
+      - label: SLO
+        color: 250
+        sample: echo 100
+
+textboxes:
+  - title: CHAOS DRILL LOG
+    position: [[0, 32], [40, 8]]
+    rate-ms: 500
+    color: 250
+    sample: cat /run/sampler/v/drill_log
+
+sparklines:
+  - title: EDGE REQUESTS / S
+    position: [[40, 32], [20, 8]]
+    rate-ms: 750
+    scale: 0
+    color: 39
+    sample: cat /run/sampler/v/rps
+  - title: CLUSTER CPU %
+    position: [[60, 32], [20, 8]]
+    rate-ms: 1000
+    scale: 0
+    color: 208
+    sample: cat /run/sampler/v/cpu

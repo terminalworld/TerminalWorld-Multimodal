@@ -1,0 +1,5 @@
+{
+  "type": "terminalworld_tui",
+  "license": "RCSB PDB NMR models (CC0) / computed MD trajectory",
+  "generation_method": "tui_env_manifest_import"
+}

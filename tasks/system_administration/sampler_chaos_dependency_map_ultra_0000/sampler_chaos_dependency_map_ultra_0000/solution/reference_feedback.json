@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "calls": {
+    "edge": [
+      "auth",
+      "cart",
+      "pay",
+      "search"
+    ],
+    "auth": [],
+    "cart": [
+      "auth",
+      "pricing",
+      "stock"
+    ],
+    "search": [
+      "catalog",
+      "pricing",
+      "reviews"
+    ],
+    "catalog": [
+      "media"
+    ],
+    "pricing": [
+      "catalog",
+      "tax"
+    ],
+    "stock": [],
+    "pay": [
+      "fraud",
+      "ledger",
+      "notify",
+      "tax"
+    ],
+    "ledger": [],
+    "notify": [],
+    "fraud": [
+      "auth",
+      "geo"
+    ],
+    "ship": [
+      "geo",
+      "ledger",
+      "notify",
+      "stock"
+    ],
+    "reviews": [
+      "catalog"
+    ],
+    "tax": [
+      "geo"
+    ],
+    "geo": [],
+    "media": []
+  }
+}

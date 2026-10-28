@@ -1,0 +1,8 @@
+{
+  "mode": "fire",
+  "start_turn": 5212800,
+  "maximum_elapsed_turns": 1200,
+  "minimum_health_fraction": 0.6,
+  "minimum_monitor_samples": 2,
+  "required_kill": "mon_sewer_rat"
+}

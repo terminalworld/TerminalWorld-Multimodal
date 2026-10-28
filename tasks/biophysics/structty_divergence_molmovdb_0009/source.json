@@ -1,0 +1,5 @@
+{
+  "type": "terminalworld_tui",
+  "license": "RCSB PDB coordinates (CC0) + MolMovDB motions",
+  "generation_method": "tui_env_manifest_import"
+}

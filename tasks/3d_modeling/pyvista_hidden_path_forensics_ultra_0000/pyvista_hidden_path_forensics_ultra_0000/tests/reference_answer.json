@@ -1,0 +1,8 @@
+{
+  "candidate_count": 14,
+  "candidate": "M7",
+  "runner_up": "M11",
+  "failed_constraint": "s4",
+  "bend_failures": "M4,M6,M9,M13,M14",
+  "marker_failures": "M2,M5,M8,M10,M14"
+}

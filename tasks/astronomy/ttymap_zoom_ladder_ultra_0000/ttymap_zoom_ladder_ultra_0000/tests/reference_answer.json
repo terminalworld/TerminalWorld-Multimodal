@@ -1,0 +1,14 @@
+{
+  "cargo_sites": [
+    "S3",
+    "S6"
+  ],
+  "grades": {
+    "S1": "airstrip",
+    "S2": "depot",
+    "S3": "harbour",
+    "S4": "bare",
+    "S5": "track",
+    "S6": "depot"
+  }
+}

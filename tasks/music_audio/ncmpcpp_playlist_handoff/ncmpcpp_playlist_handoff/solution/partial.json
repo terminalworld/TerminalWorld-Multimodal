@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "name": "partial",
+  "steps": [
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "S"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "handoff"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "6"
+        }
+      }
+    }
+  ]
+}

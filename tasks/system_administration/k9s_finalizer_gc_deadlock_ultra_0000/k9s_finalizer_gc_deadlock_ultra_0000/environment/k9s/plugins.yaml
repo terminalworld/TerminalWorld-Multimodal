@@ -1,0 +1,40 @@
+plugins:
+  clear-finalizer:
+    shortCut: Shift-X
+    override: true
+    confirm: true
+    dangerous: true
+    description: Clear selected stale finalizer
+    scopes:
+      - gcnodes
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - clear-finalizer
+      - $NAME
+  cut-owner:
+    shortCut: Shift-O
+    override: true
+    confirm: true
+    dangerous: true
+    description: Cut selected stale owner edge
+    scopes:
+      - gcnodes
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - cut-owner
+      - $NAME
+  commit-gc:
+    shortCut: Shift-C
+    override: true
+    confirm: true
+    dangerous: true
+    description: Commit cleanup after both repairs
+    scopes:
+      - taskmissions
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - commit
+      - primary

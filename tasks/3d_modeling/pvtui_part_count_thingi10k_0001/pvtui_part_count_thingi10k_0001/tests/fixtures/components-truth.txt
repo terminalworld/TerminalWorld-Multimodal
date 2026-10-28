@@ -1,0 +1,5 @@
+# Ground truth for scene.vtp (controller-only): Thingi10K file 122309 metadata.
+components=5
+points=4,064
+cells=8,124
+euler=2

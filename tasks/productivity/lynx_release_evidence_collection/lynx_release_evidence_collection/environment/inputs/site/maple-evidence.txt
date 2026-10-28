@@ -1,0 +1,4 @@
+release=maple
+approval=REJECTED
+checksum_review=VERIFIED
+digest=9f301cd0a88b

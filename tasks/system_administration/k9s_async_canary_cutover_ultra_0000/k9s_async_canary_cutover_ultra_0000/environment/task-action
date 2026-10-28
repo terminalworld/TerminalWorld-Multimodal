@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+action="${1:-}"
+target="${2:-}"
+case "$action" in
+  arm|fence|promote|rollback) ;;
+  *) printf 'Unsupported task action: %s\n' "$action" >&2; exit 2 ;;
+esac
+
+nonce="$(date +%s%N)-$$"
+patch="$(python3 -c 'import json,sys; print(json.dumps({"spec":{"command":sys.argv[1],"target":sys.argv[2],"nonce":sys.argv[3]}}))' "$action" "$target" "$nonce")"
+kubectl --kubeconfig "${KUBECONFIG:-/opt/task/agent.kubeconfig}" \
+  -n payments-prod patch opsmission primary --type=merge -p "$patch"
+printf 'Requested %s%s. Return to the mission and observe the delayed result.\n' \
+  "$action" "${target:+ on $target}"

@@ -1,0 +1,38 @@
+[
+  {
+    "code": "S1",
+    "lon": 172.9,
+    "lat": 16.2,
+    "radius_km": 11.0
+  },
+  {
+    "code": "S2",
+    "lon": 177.6,
+    "lat": 18.4,
+    "radius_km": 9.0
+  },
+  {
+    "code": "S3",
+    "lon": 173.4,
+    "lat": 25.8,
+    "radius_km": 12.0
+  },
+  {
+    "code": "S4",
+    "lon": 178.1,
+    "lat": 27.1,
+    "radius_km": 10.0
+  },
+  {
+    "code": "S5",
+    "lon": 175.2,
+    "lat": 21.3,
+    "radius_km": 13.0
+  },
+  {
+    "code": "S6",
+    "lon": 176.3,
+    "lat": 31.6,
+    "radius_km": 12.0
+  }
+]

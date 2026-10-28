@@ -1,0 +1,50 @@
+plugins:
+  arm-incident:
+    shortCut: Shift-S
+    override: true
+    confirm: true
+    dangerous: true
+    description: Arm incident once
+    scopes:
+      - all
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - arm
+  fence-canary:
+    shortCut: Shift-F
+    override: true
+    confirm: true
+    dangerous: true
+    description: Fence selected pod
+    scopes:
+      - pods
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - fence
+      - $NAME
+  promote-cutover:
+    shortCut: Shift-P
+    override: true
+    confirm: true
+    dangerous: true
+    description: Promote canary
+    scopes:
+      - opsmissions
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - promote
+  rollback-cutover:
+    shortCut: Shift-R
+    override: true
+    confirm: true
+    dangerous: true
+    description: Roll back cutover
+    scopes:
+      - opsmissions
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - rollback

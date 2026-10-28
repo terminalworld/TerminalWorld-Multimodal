@@ -1,0 +1,9 @@
+{
+  "site_count": 7,
+  "physical": "A1,A3,B2",
+  "aliasing": "C2,D3",
+  "dropped": "C1",
+  "staircase": "D2",
+  "switch": "C2@L5",
+  "look_alike": "A1,C1"
+}

@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "name": "oracle",
+  "steps": [
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 700
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":%delete _"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>i"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "\"\"\"Affine coordinate-axis slicing.\"\"\"<cr><cr>from __future__ import annotations<cr><cr>from dataclasses import dataclass<cr><cr>from src.selections import normalize_selection<cr><cr><cr>@dataclass(frozen=True)<cr>class Axis:<cr>    reference_pixel: float<cr>    scale: float<cr>    length: int<cr><cr><cr>def slice_axes(<cr>    axes: tuple[Axis, ...],<cr>    selections: tuple[int | slice, ...],<cr>) -> tuple[Axis, ...]:<cr>    \"\"\"Apply normalized Python selections to affine axes.\"\"\"<cr><cr>    if len(axes) != len(selections):<cr>        raise ValueError(\"one selection is required per axis\")<cr>    result: list[Axis] = []<cr>    for axis, selection in zip(axes, selections, strict=True):<cr>        normalized = normalize_selection(axis.length, selection)<cr>        if normalized is None:<cr>            continue<cr>        start, _, step, length = normalized<cr>        result.append(<cr>            Axis(<cr>                (axis.reference_pixel - start) / step,<cr>                axis.scale * step,<cr>                length,<cr>            )<cr>        )<cr>    return tuple(result)<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":write"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":edit src/selections.py"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":%delete _"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>i"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "\"\"\"Normalize axis selections.\"\"\"<cr><cr>from __future__ import annotations<cr><cr><cr>def normalize_selection(<cr>    length: int,<cr>    selection: int | slice,<cr>) -> tuple[int, int, int, int] | None:<cr>    if length <lt> 0:<cr>        raise ValueError(\"axis length must not be negative\")<cr>    if isinstance(selection, int):<cr>        index = selection + length if selection <lt> 0 else selection<cr>        if not 0 <lt>= index <lt> length:<cr>            raise IndexError(\"axis index out of range\")<cr>        return None<cr>    start, stop, step = selection.indices(length)<cr>    output_length = len(range(start, stop, step))<cr>    if output_length == 0:<cr>        raise ValueError(\"empty axis slices are not supported\")<cr>    return start, stop, step, output_length<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":write"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>1"
+        }
+      },
+      "settleMs": 2600
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>2"
+        }
+      },
+      "settleMs": 900
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "R"
+        }
+      },
+      "settleMs": 700
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "2"
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<space>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "j<space>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "c"
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "fix: preserve sliced axis mapping"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 1000
+    }
+  ]
+}

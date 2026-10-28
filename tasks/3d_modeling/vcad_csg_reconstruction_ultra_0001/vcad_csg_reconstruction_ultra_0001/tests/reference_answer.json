@@ -1,0 +1,20 @@
+{
+  "reference_sha256": "1dc6aaae5a5ebb5807d0fef3a7d52da6acd8e10d986f298650062ef9ae8abec4",
+  "triangles": 9240,
+  "bbox_min": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "bbox_max": [
+    80.0,
+    50.0,
+    30.0
+  ],
+  "lattice": {
+    "kept_points": 13634,
+    "material_points": 3254,
+    "dropped_near_surface": 190,
+    "outer_points": 4040
+  }
+}

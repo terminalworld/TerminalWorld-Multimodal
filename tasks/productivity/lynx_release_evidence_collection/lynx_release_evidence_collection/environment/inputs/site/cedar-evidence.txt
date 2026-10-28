@@ -1,0 +1,4 @@
+release=cedar
+approval=APPROVED
+checksum_review=PENDING
+digest=unverified

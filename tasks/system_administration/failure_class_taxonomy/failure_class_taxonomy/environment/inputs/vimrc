@@ -1,0 +1,5 @@
+set nocompatible
+set noswapfile nobackup nowritebackup
+set noautoindent nosmartindent
+set nowrap
+syntax off

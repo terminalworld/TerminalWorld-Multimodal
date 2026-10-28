@@ -1,0 +1,4 @@
+station	lon	lat	depth_m	clock_offset_hours
+NE20	-4	45	20	2
+SW0	-8	41.5	0	-1
+NE0	-4	45	0	0

@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "name": "oracle",
+  "steps": [
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 700
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":%delete _"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>i"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "\"\"\"Weighted averaging helpers.\"\"\"<cr><cr>from __future__ import annotations<cr><cr>from collections.abc import Sequence<cr>from decimal import Decimal<cr>from fractions import Fraction<cr>from typing import TypeAlias<cr><cr>Number: TypeAlias = int | float | Decimal | Fraction  # noqa: UP040<cr><cr><cr>def weighted_average(<cr>    values: Sequence[Number],<cr>    weights: Sequence[Number] | None = None,<cr>) -> Number:<cr>    \"\"\"Return a weighted mean without unnecessary coercion.\"\"\"<cr><cr>    if not values:<cr>        raise ValueError(\"values must not be empty\")<cr>    actual_weights = tuple(weights) if weights is not None else (1,) * len(values)<cr>    if len(actual_weights) != len(values):<cr>        raise ValueError(\"values and weights must have equal length\")<cr>    denominator = sum(actual_weights)<cr>    if denominator == 0:<cr>        raise ZeroDivisionError(\"total weight is zero\")<cr>    numerator = sum(<cr>        value * weight for value, weight in zip(values, actual_weights, strict=True)<cr>    )<cr>    return numerator / denominator<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":write"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>1"
+        }
+      },
+      "settleMs": 2600
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>2"
+        }
+      },
+      "settleMs": 900
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "R"
+        }
+      },
+      "settleMs": 700
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "2"
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<space>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "c"
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "fix: preserve weighted average types"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 1000
+    }
+  ]
+}

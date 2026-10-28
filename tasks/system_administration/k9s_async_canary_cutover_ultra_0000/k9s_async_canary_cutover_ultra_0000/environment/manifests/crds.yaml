@@ -1,0 +1,199 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: opsmissions.ops.terminalworld.dev
+spec:
+  group: ops.terminalworld.dev
+  scope: Namespaced
+  names:
+    plural: opsmissions
+    singular: opsmission
+    kind: OpsMission
+    shortNames: [om]
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      additionalPrinterColumns:
+        - name: Phase
+          type: string
+          jsonPath: .status.phase
+        - name: Gate
+          type: string
+          jsonPath: .status.gate
+        - name: Deadline
+          type: string
+          jsonPath: .status.deadline
+        - name: Post
+          type: string
+          jsonPath: .status.post
+        - name: Result
+          type: string
+          jsonPath: .status.result
+      subresources:
+        status: {}
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                command: {type: string}
+                target: {type: string}
+                nonce: {type: string}
+            status:
+              type: object
+              x-kubernetes-preserve-unknown-fields: true
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: migrations.ops.terminalworld.dev
+spec:
+  group: ops.terminalworld.dev
+  scope: Namespaced
+  names:
+    plural: migrations
+    singular: migration
+    kind: Migration
+    shortNames: [mig]
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      additionalPrinterColumns:
+        - name: Stage
+          type: string
+          jsonPath: .status.stage
+        - name: Progress
+          type: string
+          jsonPath: .status.progress
+        - name: Epoch
+          type: integer
+          jsonPath: .status.epoch
+        - name: Durable
+          type: string
+          jsonPath: .status.durable
+      subresources:
+        status: {}
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec: {type: object, x-kubernetes-preserve-unknown-fields: true}
+            status: {type: object, x-kubernetes-preserve-unknown-fields: true}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: shadowanalyses.ops.terminalworld.dev
+spec:
+  group: ops.terminalworld.dev
+  scope: Namespaced
+  names:
+    plural: shadowanalyses
+    singular: shadowanalysis
+    kind: ShadowAnalysis
+    shortNames: [sha]
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      additionalPrinterColumns:
+        - name: Verdict
+          type: string
+          jsonPath: .status.verdict
+        - name: Error
+          type: string
+          jsonPath: .status.errorRate
+        - name: Consecutive
+          type: integer
+          jsonPath: .status.consecutiveFails
+        - name: Sample
+          type: integer
+          jsonPath: .status.sample
+      subresources:
+        status: {}
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec: {type: object, x-kubernetes-preserve-unknown-fields: true}
+            status: {type: object, x-kubernetes-preserve-unknown-fields: true}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: drainstatuses.ops.terminalworld.dev
+spec:
+  group: ops.terminalworld.dev
+  scope: Namespaced
+  names:
+    plural: drainstatuses
+    singular: drainstatus
+    kind: DrainStatus
+    shortNames: [drain]
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      additionalPrinterColumns:
+        - name: Connections
+          type: integer
+          jsonPath: .status.connections
+        - name: Oldest
+          type: string
+          jsonPath: .status.oldest
+        - name: Trend
+          type: string
+          jsonPath: .status.trend
+        - name: Done
+          type: string
+          jsonPath: .status.done
+      subresources:
+        status: {}
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec: {type: object, x-kubernetes-preserve-unknown-fields: true}
+            status: {type: object, x-kubernetes-preserve-unknown-fields: true}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: checkpoints.ops.terminalworld.dev
+spec:
+  group: ops.terminalworld.dev
+  scope: Namespaced
+  names:
+    plural: checkpoints
+    singular: checkpoint
+    kind: Checkpoint
+    shortNames: [ckpt]
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      additionalPrinterColumns:
+        - name: Pod
+          type: string
+          jsonPath: .status.pod
+        - name: State
+          type: string
+          jsonPath: .status.state
+        - name: Epoch
+          type: integer
+          jsonPath: .status.epoch
+        - name: Replicated
+          type: string
+          jsonPath: .status.replicated
+      subresources:
+        status: {}
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec: {type: object, x-kubernetes-preserve-unknown-fields: true}
+            status: {type: object, x-kubernetes-preserve-unknown-fields: true}

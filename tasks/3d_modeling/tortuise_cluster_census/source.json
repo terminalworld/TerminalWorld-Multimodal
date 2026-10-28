@@ -1,0 +1,6 @@
+{
+ "type": "direct_curated",
+ "repository": "https://github.com/buildoak/tortuise",
+ "license": "tortuise (see upstream); synthetic scene generated for this task",
+ "generation_method": "synthetic_gaussian_scene+independent_geometry_truth"
+}

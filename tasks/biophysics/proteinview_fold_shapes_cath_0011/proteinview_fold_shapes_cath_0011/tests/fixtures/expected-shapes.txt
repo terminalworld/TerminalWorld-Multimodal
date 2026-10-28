@@ -1,0 +1,6 @@
+protein-1=ribbon
+protein-2=sandwich
+protein-3=beta-trefoil
+protein-4=beta-barrel
+protein-5=beta-solenoid
+protein-6=beta-roll

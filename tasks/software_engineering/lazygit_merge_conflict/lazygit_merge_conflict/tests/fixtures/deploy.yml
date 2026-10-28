@@ -1,0 +1,12 @@
+service:
+  name: payments
+  image: payments:v2
+  port: 8080
+
+health:
+  path: /health
+  interval: 30s
+
+scaling:
+  replicas: 3
+  maximum: 6

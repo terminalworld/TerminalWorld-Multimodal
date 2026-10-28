@@ -1,0 +1,6 @@
+protein-1=orthogonal-bundle
+protein-2=alpha-beta-barrel
+protein-3=alpha-alpha-barrel
+protein-4=alpha-beta-horseshoe
+protein-5=alpha-horseshoe
+protein-6=up-down-bundle

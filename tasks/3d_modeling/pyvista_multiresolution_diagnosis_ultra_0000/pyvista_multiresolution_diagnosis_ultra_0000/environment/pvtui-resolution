@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Run released PyVista-TUI with the task-local xterm Sixel workaround."""
+
+from __future__ import annotations
+
+import re
+import sys
+
+from xterm_sixel_compat import install
+
+
+install()
+
+from pyvista_tui.cli import app  # noqa: E402
+
+
+if __name__ == "__main__":
+    sys.argv[0] = re.sub(r"(-script\\.pyw|\\.exe)?$", "", sys.argv[0])
+    raise SystemExit(app())

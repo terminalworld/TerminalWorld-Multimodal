@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Run released PyVista-TUI with the task-local xterm Sixel workaround.
+
+It also prints every static single view at the terminal's full width.
+PyVista-TUI 0.1.7 prints a gallery or multi-mesh grid at full width but a
+single static frame at a fixed 80 columns, which on the task's 120-column
+xterm shrank a 1440-pixel render to about 800 pixels and left a third of the
+screen empty. Only the printed width changes; the render itself does not.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+
+from xterm_sixel_compat import install
+
+
+install()
+
+import pyvista_tui.display as _display  # noqa: E402
+from pyvista_tui.cli import app  # noqa: E402
+
+
+_original_display_frame = _display.display_frame
+
+
+def _full_width_display_frame(frame, console, **kwargs):
+    kwargs["full_width"] = True
+    return _original_display_frame(frame, console, **kwargs)
+
+
+# render_inline, the static single-view path, looks display_frame up in this
+# module at call time.
+_display.display_frame = _full_width_display_frame
+
+
+if __name__ == "__main__":
+    sys.argv[0] = re.sub(r"(-script\\.pyw|\\.exe)?$", "", sys.argv[0])
+    raise SystemExit(app())

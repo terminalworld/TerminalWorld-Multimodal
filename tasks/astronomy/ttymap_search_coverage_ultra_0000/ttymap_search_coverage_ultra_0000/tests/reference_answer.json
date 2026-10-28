@@ -1,0 +1,8 @@
+{
+  "covering_patterns": [
+    "P2",
+    "P4"
+  ],
+  "first_gap_mark": "M1",
+  "screen_decoy_pattern": "P1"
+}

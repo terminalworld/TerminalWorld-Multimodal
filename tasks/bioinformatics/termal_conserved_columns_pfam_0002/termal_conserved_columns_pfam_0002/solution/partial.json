@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "name": "partial",
+  "steps": [
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "88|"
+        }
+      },
+      "settleMs": 800
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-B>1"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "28=R<CR>88=E<CR>103=L<CR>119=W<CR>202=Y<CR>203=G<CR>285=P<CR>288=R<CR>329=L<CR>331=P<CR>332=C<CR>375=L<CR>382=R<CR>383=S<CR>385=D<CR>423=H<CR>425=Y<CR>.submit<CR>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-B>0"
+        }
+      },
+      "settleMs": 800
+    }
+  ]
+}

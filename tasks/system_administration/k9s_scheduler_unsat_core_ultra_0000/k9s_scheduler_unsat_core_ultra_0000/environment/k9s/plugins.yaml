@@ -1,0 +1,14 @@
+plugins:
+  repair-constraint:
+    shortCut: Shift-X
+    override: true
+    confirm: true
+    dangerous: true
+    description: Repair selected constraint
+    scopes:
+      - schedulingconstraints
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - repair
+      - $NAME

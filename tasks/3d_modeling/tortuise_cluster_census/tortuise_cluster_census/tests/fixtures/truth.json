@@ -1,0 +1,9 @@
+{
+ "question": "count clusters by color",
+ "counts": {
+  "red": 3,
+  "blue": 3,
+  "green": 2
+ },
+ "total": 8
+}

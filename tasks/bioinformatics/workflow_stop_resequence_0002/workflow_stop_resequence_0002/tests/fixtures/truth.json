@@ -1,0 +1,81 @@
+{
+  "key": "alignment_codon",
+  "columns": [
+    "alignment_codon",
+    "sequence",
+    "nt_column",
+    "stop_codon",
+    "amplicon",
+    "passing_runs",
+    "depth_mean",
+    "offtarget_mean"
+  ],
+  "rows": [
+    {
+      "alignment_codon": "333",
+      "sequence": "sq035",
+      "nt_column": 997,
+      "stop_codon": "TGA",
+      "amplicon": "A052",
+      "passing_runs": 3,
+      "depth_mean": 166.0,
+      "offtarget_mean": 1.0
+    },
+    {
+      "alignment_codon": "1556",
+      "sequence": "sq035",
+      "nt_column": 4666,
+      "stop_codon": "TAG",
+      "amplicon": "A035",
+      "passing_runs": 3,
+      "depth_mean": 159.0,
+      "offtarget_mean": 3.0
+    },
+    {
+      "alignment_codon": "2822",
+      "sequence": "sq035",
+      "nt_column": 8464,
+      "stop_codon": "TGA",
+      "amplicon": "A055",
+      "passing_runs": 3,
+      "depth_mean": 171.0,
+      "offtarget_mean": 2.0
+    },
+    {
+      "alignment_codon": "4093",
+      "sequence": "sq035",
+      "nt_column": 12277,
+      "stop_codon": "TAA",
+      "amplicon": "A042",
+      "passing_runs": 3,
+      "depth_mean": 130.0,
+      "offtarget_mean": 3.0
+    }
+  ],
+  "checks": {
+    "decision": [
+      "amplicon"
+    ],
+    "salti": [
+      "sequence",
+      "nt_column",
+      "stop_codon"
+    ],
+    "VisiData": [
+      "passing_runs",
+      "depth_mean",
+      "offtarget_mean"
+    ]
+  },
+  "inputs": {
+    "science/alignment.fasta": "dbd8c9f54ca9eb8af808c7825b4bd7c212850b3999b951c838a541c013792216",
+    "tables/amplicons.tsv": "7683498f8ced9641771b87a3d7a815db032ec3067dc5df45876d756db05cc5c7",
+    "tables/amplicon_qc.tsv": "96f717675e89689d63385154e678186ddb2f1b3f9a3fc7f78ac6fa3e9b6888f0"
+  },
+  "tolerances": {
+    "activity_mean": 0.05,
+    "depth_mean": 0.05,
+    "offtarget_mean": 0.05
+  },
+  "key_type": "positive_integer"
+}

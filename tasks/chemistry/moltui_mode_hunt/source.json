@@ -1,0 +1,5 @@
+{
+  "type": "terminalworld_tui",
+  "license": "PubChem 3D geometries (public) + PySCF-computed normal modes",
+  "generation_method": "tui_env_manifest_import"
+}

@@ -1,0 +1,3 @@
+<?xml version="1.0"?><rss version="2.0"><channel><title>People</title><link>https://example.test/people</link><description>Synthetic people feed</description>
+<item><guid>people-1</guid><title>Hiring update</title><link>https://example.test/people/1</link><pubDate>Tue, 21 Jul 2026 09:00:00 +0000</pubDate><description>Hiring plan; unrelated to incident evidence.</description></item>
+<item><guid>people-2</guid><title>Social event</title><link>https://example.test/people/2</link><pubDate>Tue, 21 Jul 2026 08:00:00 +0000</pubDate><description>Event plan; unrelated to incident evidence.</description></item></channel></rss>

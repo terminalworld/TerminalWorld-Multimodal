@@ -1,0 +1,26 @@
+[
+  {
+    "sequence": "sq041",
+    "alignment_codon": 1751,
+    "nt_column": 5251,
+    "stop_codon": "TGA"
+  },
+  {
+    "sequence": "sq041",
+    "alignment_codon": 2863,
+    "nt_column": 8587,
+    "stop_codon": "TAG"
+  },
+  {
+    "sequence": "sq041",
+    "alignment_codon": 3354,
+    "nt_column": 10060,
+    "stop_codon": "TAG"
+  },
+  {
+    "sequence": "sq041",
+    "alignment_codon": 3605,
+    "nt_column": 10813,
+    "stop_codon": "TGA"
+  }
+]

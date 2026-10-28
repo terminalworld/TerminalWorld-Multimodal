@@ -1,0 +1,130 @@
+{
+  "islands": [
+    {
+      "chart": "survey",
+      "code": "A",
+      "lon": 151.0,
+      "lat": 45.3,
+      "radius_km": 40.0
+    },
+    {
+      "chart": "survey",
+      "code": "B",
+      "lon": 155.6,
+      "lat": 45.0,
+      "radius_km": 34.0
+    },
+    {
+      "chart": "survey",
+      "code": "C",
+      "lon": 160.2,
+      "lat": 45.8,
+      "radius_km": 44.0
+    },
+    {
+      "chart": "survey",
+      "code": "D",
+      "lon": 150.6,
+      "lat": 48.7,
+      "radius_km": 36.0
+    },
+    {
+      "chart": "survey",
+      "code": "E",
+      "lon": 155.4,
+      "lat": 48.9,
+      "radius_km": 42.0
+    },
+    {
+      "chart": "survey",
+      "code": "F",
+      "lon": 160.3,
+      "lat": 49.1,
+      "radius_km": 33.0
+    },
+    {
+      "chart": "survey",
+      "code": "G",
+      "lon": 152.8,
+      "lat": 51.7,
+      "radius_km": 38.0
+    },
+    {
+      "chart": "survey",
+      "code": "H",
+      "lon": 157.8,
+      "lat": 51.6,
+      "radius_km": 41.0
+    },
+    {
+      "chart": "field",
+      "code": "F1",
+      "lon": 166.0,
+      "lat": 8.0,
+      "radius_km": 42.9
+    },
+    {
+      "chart": "field",
+      "code": "F2",
+      "lon": 170.0,
+      "lat": 8.5,
+      "radius_km": 39.1
+    },
+    {
+      "chart": "field",
+      "code": "F3",
+      "lon": 174.0,
+      "lat": 8.2,
+      "radius_km": 34.85
+    },
+    {
+      "chart": "field",
+      "code": "F4",
+      "lon": 177.5,
+      "lat": 9.0,
+      "radius_km": 43.2
+    },
+    {
+      "chart": "field",
+      "code": "F5",
+      "lon": 166.5,
+      "lat": 12.0,
+      "radius_km": 41.8
+    },
+    {
+      "chart": "field",
+      "code": "F6",
+      "lon": 170.5,
+      "lat": 12.5,
+      "radius_km": 34.2
+    },
+    {
+      "chart": "field",
+      "code": "F7",
+      "lon": 174.5,
+      "lat": 12.0,
+      "radius_km": 32.0
+    },
+    {
+      "chart": "field",
+      "code": "F8",
+      "lon": 177.7,
+      "lat": 13.5,
+      "radius_km": 44.1
+    },
+    {
+      "chart": "field",
+      "code": "F9",
+      "lon": 167.5,
+      "lat": 16.0,
+      "radius_km": 33.0
+    },
+    {
+      "chart": "field",
+      "code": "F10",
+      "lon": 172.0,
+      "lat": 16.5,
+      "radius_km": 52.5
+    }
+  ]
+}

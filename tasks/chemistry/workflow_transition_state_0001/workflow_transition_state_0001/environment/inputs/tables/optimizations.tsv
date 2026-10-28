@@ -1,0 +1,5 @@
+candidate	converged	rms_gradient	imaginary_frequencies	electronic_energy_hartree
+TS1	no	0.04	1	-500.0
+TS2	yes	2e-05	1	-500.001
+TS3	yes	2e-05	1	-500.002
+TS4	yes	2e-05	1	-500.003

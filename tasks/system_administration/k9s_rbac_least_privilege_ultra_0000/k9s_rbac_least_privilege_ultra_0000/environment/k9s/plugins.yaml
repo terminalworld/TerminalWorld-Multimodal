@@ -1,0 +1,27 @@
+plugins:
+  repair-role:
+    shortCut: Shift-R
+    override: true
+    confirm: true
+    dangerous: true
+    description: Repair selected Role
+    scopes:
+      - roles
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - repair-role
+      - $NAME
+  repair-binding:
+    shortCut: Shift-B
+    override: true
+    confirm: true
+    dangerous: true
+    description: Repair selected RoleBinding
+    scopes:
+      - rolebindings
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - repair-binding
+      - $NAME

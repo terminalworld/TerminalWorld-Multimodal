@@ -1,0 +1,10 @@
+# Required under `docker run --network none`: there is no default route, and
+# kube-apiserver refuses to start without one unless the advertise address is
+# pinned explicitly.
+apiVersion: config.kwok.x-k8s.io/v1alpha1
+kind: KwokctlConfiguration
+componentsPatches:
+- name: kube-apiserver
+  extraArgs:
+  - key: advertise-address
+    value: "127.0.0.1"

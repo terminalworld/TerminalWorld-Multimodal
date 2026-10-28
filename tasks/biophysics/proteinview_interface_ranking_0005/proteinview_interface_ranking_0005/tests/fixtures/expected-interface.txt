@@ -1,0 +1,10 @@
+largest_pair=H-L
+largest_contacts=81
+largest_min_dist=2.8
+closest_contact=L:SER162-H:PRO171
+second_pair=H-T
+second_contacts=41
+third_pair=L-T
+third_contacts=13
+hbond_total=28
+salt_bridge_total=1

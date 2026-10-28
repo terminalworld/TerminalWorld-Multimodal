@@ -1,0 +1,11 @@
+{
+  "classes": {
+    "G1": "outage",
+    "G2": "outage",
+    "G3": "stop",
+    "G4": "speed_change",
+    "G5": "speed_change",
+    "G6": "stop",
+    "G7": "outage"
+  }
+}

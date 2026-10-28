@@ -1,0 +1,26 @@
+[
+  {
+    "sequence": "sq053",
+    "alignment_codon": 668,
+    "nt_column": 2002,
+    "stop_codon": "TGA"
+  },
+  {
+    "sequence": "sq053",
+    "alignment_codon": 2420,
+    "nt_column": 7258,
+    "stop_codon": "TGA"
+  },
+  {
+    "sequence": "sq053",
+    "alignment_codon": 5314,
+    "nt_column": 15940,
+    "stop_codon": "TGA"
+  },
+  {
+    "sequence": "sq053",
+    "alignment_codon": 8601,
+    "nt_column": 25801,
+    "stop_codon": "TGA"
+  }
+]

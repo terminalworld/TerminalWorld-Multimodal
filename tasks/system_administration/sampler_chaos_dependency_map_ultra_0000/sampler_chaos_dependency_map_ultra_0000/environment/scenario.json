@@ -1,0 +1,503 @@
+{
+ "cycle_seconds": 300.0,
+ "slo": 100.0,
+ "series": {
+  "edge": {
+   "panel": 0,
+   "color": 196,
+   "baseline": 8.0,
+   "degraded_level": 142.0,
+   "phase": 4.392,
+   "degraded": [
+    [
+     23.0,
+     39.0
+    ],
+    [
+     49.0,
+     63.0
+    ],
+    [
+     74.0,
+     118.0
+    ],
+    [
+     126.0,
+     136.0
+    ],
+    [
+     172.0,
+     187.0
+    ],
+    [
+     203.0,
+     225.0
+    ],
+    [
+     235.0,
+     252.0
+    ]
+   ],
+   "bumps": []
+  },
+  "search": {
+   "panel": 0,
+   "color": 46,
+   "baseline": 68.0,
+   "degraded_level": 186.0,
+   "phase": 2.809,
+   "degraded": [
+    [
+     19.0,
+     35.0
+    ],
+    [
+     50.0,
+     54.0
+    ],
+    [
+     70.0,
+     114.0
+    ],
+    [
+     168.0,
+     183.0
+    ],
+    [
+     211.0,
+     221.0
+    ]
+   ],
+   "bumps": []
+  },
+  "ship": {
+   "panel": 0,
+   "color": 39,
+   "baseline": 28.0,
+   "degraded_level": 120.0,
+   "phase": 1.973,
+   "degraded": [
+    [
+     15.0,
+     27.0
+    ],
+    [
+     42.0,
+     59.0
+    ],
+    [
+     122.0,
+     132.0
+    ],
+    [
+     199.0,
+     210.0
+    ]
+   ],
+   "bumps": [
+    [
+     74.0,
+     77.0,
+     68.0
+    ]
+   ]
+  },
+  "auth": {
+   "panel": 0,
+   "color": 226,
+   "baseline": 48.0,
+   "degraded_level": 164.0,
+   "phase": 4.15,
+   "degraded": [
+    [
+     231.0,
+     240.0
+    ]
+   ],
+   "bumps": [
+    [
+     19.0,
+     22.0,
+     68.5
+    ]
+   ]
+  },
+  "stock": {
+   "panel": 1,
+   "color": 201,
+   "baseline": 8.0,
+   "degraded_level": 142.0,
+   "phase": 6.055,
+   "degraded": [
+    [
+     41.0,
+     55.0
+    ]
+   ],
+   "bumps": [
+    [
+     199.0,
+     202.0,
+     65.5
+    ]
+   ]
+  },
+  "catalog": {
+   "panel": 1,
+   "color": 51,
+   "baseline": 48.0,
+   "degraded_level": 120.0,
+   "phase": 4.411,
+   "degraded": [
+    [
+     66.0,
+     106.0
+    ]
+   ],
+   "bumps": [
+    [
+     239.0,
+     242.0,
+     69.9
+    ]
+   ]
+  },
+  "tax": {
+   "panel": 1,
+   "color": 208,
+   "baseline": 28.0,
+   "degraded_level": 164.0,
+   "phase": 1.354,
+   "degraded": [
+    [
+     15.0,
+     27.0
+    ],
+    [
+     42.0,
+     46.0
+    ],
+    [
+     203.0,
+     213.0
+    ]
+   ],
+   "bumps": [
+    [
+     78.0,
+     81.0,
+     65.9
+    ]
+   ]
+  },
+  "geo": {
+   "panel": 1,
+   "color": 118,
+   "baseline": 68.0,
+   "degraded_level": 186.0,
+   "phase": 2.398,
+   "degraded": [
+    [
+     11.0,
+     23.0
+    ],
+    [
+     38.0,
+     42.0
+    ]
+   ],
+   "bumps": []
+  },
+  "media": {
+   "panel": 2,
+   "color": 160,
+   "baseline": 28.0,
+   "degraded_level": 120.0,
+   "phase": 5.835,
+   "degraded": [
+    [
+     62.0,
+     102.0
+    ]
+   ],
+   "bumps": [
+    [
+     172.0,
+     175.0,
+     64.1
+    ]
+   ]
+  },
+  "ledger": {
+   "panel": 2,
+   "color": 45,
+   "baseline": 68.0,
+   "degraded_level": 186.0,
+   "phase": 5.634,
+   "degraded": [
+    [
+     118.0,
+     128.0
+    ]
+   ],
+   "bumps": []
+  },
+  "notify": {
+   "panel": 2,
+   "color": 220,
+   "baseline": 48.0,
+   "degraded_level": 142.0,
+   "phase": 6.096,
+   "degraded": [
+    [
+     195.0,
+     206.0
+    ]
+   ],
+   "bumps": [
+    [
+     45.0,
+     48.0,
+     68.6
+    ]
+   ]
+  },
+  "pay": {
+   "panel": 2,
+   "color": 141,
+   "baseline": 8.0,
+   "degraded_level": 164.0,
+   "phase": 0.565,
+   "degraded": [
+    [
+     19.0,
+     31.0
+    ],
+    [
+     46.0,
+     50.0
+    ],
+    [
+     122.0,
+     132.0
+    ],
+    [
+     199.0,
+     217.0
+    ],
+    [
+     239.0,
+     248.0
+    ]
+   ],
+   "bumps": []
+  },
+  "cart": {
+   "panel": 3,
+   "color": 203,
+   "baseline": 8.0,
+   "degraded_level": 186.0,
+   "phase": 5.305,
+   "degraded": [
+    [
+     23.0,
+     35.0
+    ],
+    [
+     45.0,
+     59.0
+    ],
+    [
+     74.0,
+     114.0
+    ],
+    [
+     168.0,
+     183.0
+    ],
+    [
+     211.0,
+     221.0
+    ],
+    [
+     235.0,
+     244.0
+    ]
+   ],
+   "bumps": []
+  },
+  "reviews": {
+   "panel": 3,
+   "color": 34,
+   "baseline": 68.0,
+   "degraded_level": 142.0,
+   "phase": 6.144,
+   "degraded": [
+    [
+     15.0,
+     28.0
+    ],
+    [
+     70.0,
+     110.0
+    ]
+   ],
+   "bumps": []
+  },
+  "fraud": {
+   "panel": 3,
+   "color": 214,
+   "baseline": 48.0,
+   "degraded_level": 120.0,
+   "phase": 0.36,
+   "degraded": [
+    [
+     15.0,
+     27.0
+    ],
+    [
+     42.0,
+     46.0
+    ],
+    [
+     235.0,
+     244.0
+    ]
+   ],
+   "bumps": [
+    [
+     122.0,
+     125.0,
+     66.5
+    ]
+   ]
+  },
+  "pricing": {
+   "panel": 3,
+   "color": 75,
+   "baseline": 28.0,
+   "degraded_level": 164.0,
+   "phase": 0.055,
+   "degraded": [
+    [
+     19.0,
+     31.0
+    ],
+    [
+     46.0,
+     50.0
+    ],
+    [
+     70.0,
+     110.0
+    ],
+    [
+     164.0,
+     179.0
+    ],
+    [
+     207.0,
+     217.0
+    ]
+   ],
+   "bumps": [
+    [
+     130.0,
+     133.0,
+     67.7
+    ]
+   ]
+  }
+ },
+ "log": [
+  [
+   11.0,
+   "INJECT  geo"
+  ],
+  [
+   15.0,
+   "INJECT  reviews"
+  ],
+  [
+   23.0,
+   "CLEAR   geo"
+  ],
+  [
+   28.0,
+   "CLEAR   reviews"
+  ],
+  [
+   38.0,
+   "INJECT  geo"
+  ],
+  [
+   41.0,
+   "INJECT  stock"
+  ],
+  [
+   42.0,
+   "CLEAR   geo"
+  ],
+  [
+   55.0,
+   "CLEAR   stock"
+  ],
+  [
+   62.0,
+   "INJECT  media"
+  ],
+  [
+   75.0,
+   "INJECT  media"
+  ],
+  [
+   84.0,
+   "CLEAR   media"
+  ],
+  [
+   102.0,
+   "CLEAR   media"
+  ],
+  [
+   118.0,
+   "INJECT  ledger"
+  ],
+  [
+   128.0,
+   "CLEAR   ledger"
+  ],
+  [
+   164.0,
+   "INJECT  pricing"
+  ],
+  [
+   179.0,
+   "CLEAR   pricing"
+  ],
+  [
+   195.0,
+   "INJECT  notify"
+  ],
+  [
+   203.0,
+   "INJECT  tax"
+  ],
+  [
+   206.0,
+   "CLEAR   notify"
+  ],
+  [
+   213.0,
+   "CLEAR   tax"
+  ],
+  [
+   231.0,
+   "INJECT  auth"
+  ],
+  [
+   240.0,
+   "CLEAR   auth"
+  ]
+ ],
+ "noise_seed": 20261014
+}

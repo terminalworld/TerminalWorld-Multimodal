@@ -1,0 +1,61 @@
+{
+  "labelling": "analytic (tests/csg_eval.py) from the exact-sweep reference",
+  "pitch_mm": 2.5,
+  "offset_mm": 1.25,
+  "surface_band_mm": 0.6,
+  "blank": [
+    [
+      0,
+      100
+    ],
+    [
+      0,
+      60
+    ],
+    [
+      0,
+      30
+    ]
+  ],
+  "path": [
+    [
+      -25,
+      30,
+      10
+    ],
+    [
+      45,
+      30,
+      10
+    ],
+    [
+      45,
+      30,
+      20
+    ],
+    [
+      85,
+      70,
+      20
+    ]
+  ],
+  "envelope": [
+    [
+      -25.0,
+      25.0
+    ],
+    [
+      -25.0,
+      25.0
+    ],
+    [
+      -5.0,
+      50.0
+    ]
+  ],
+  "kept_points": 11424,
+  "dropped_near_surface": 96,
+  "material_points": 10436,
+  "reference_sha256": "ad0ca94c855cd1289a7ca3abc1506ff0bc3fdcb2d8a15de55e8459547d2896b1",
+  "self_check_mismatches": 0
+}

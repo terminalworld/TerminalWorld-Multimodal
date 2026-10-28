@@ -1,0 +1,21 @@
+{
+  "title": "CHAOS DRILL - DIRECT CALL MAP",
+  "services": [
+    "edge",
+    "auth",
+    "cart",
+    "search",
+    "catalog",
+    "pricing",
+    "stock",
+    "pay",
+    "ledger",
+    "notify",
+    "fraud",
+    "ship",
+    "reviews",
+    "tax",
+    "geo",
+    "media"
+  ]
+}

@@ -1,0 +1,4 @@
+release=orchid
+approval=APPROVED
+checksum_review=VERIFIED
+digest=5af63e2c1d45

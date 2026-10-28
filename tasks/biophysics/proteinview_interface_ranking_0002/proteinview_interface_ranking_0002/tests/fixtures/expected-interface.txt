@@ -1,0 +1,10 @@
+largest_pair=H-L
+largest_contacts=106
+largest_min_dist=2.0
+closest_contact=L:CYS214-H:CYS128
+second_pair=A-B
+second_contacts=52
+third_pair=B-H
+third_contacts=20
+hbond_total=26
+salt_bridge_total=5
