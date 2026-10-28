@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "name": "oracle",
+  "steps": [
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 700
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":%delete _"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>i"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "\"\"\"Resolve test marks attached directly to classes.\"\"\"<cr><cr>from __future__ import annotations<cr><cr><cr>def collect_marks(test_class: type) -> tuple[str, ...]:<cr>    \"\"\"Return direct marks in most-specific MRO order without duplicates.\"\"\"<cr><cr>    result: list[str] = []<cr>    seen: set[str] = set()<cr>    for owner in test_class.__mro__:<cr>        for mark in owner.__dict__.get(\"__marks__\", ()):<cr>            if mark not in seen:<cr>                seen.add(mark)<cr>                result.append(mark)<cr>    return tuple(result)<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":write"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>1"
+        }
+      },
+      "settleMs": 2600
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>2"
+        }
+      },
+      "settleMs": 900
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "R"
+        }
+      },
+      "settleMs": 700
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "2"
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<space>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "c"
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "fix: resolve inherited test marks"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 1000
+    }
+  ]
+}

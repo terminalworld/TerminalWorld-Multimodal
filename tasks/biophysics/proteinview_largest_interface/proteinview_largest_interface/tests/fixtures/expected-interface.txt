@@ -1,0 +1,10 @@
+largest_pair=A-B
+largest_contacts=69
+largest_min_dist=2.4
+closest_contact=A:PRO235-B:TYR10
+second_pair=A-C
+second_contacts=46
+third_pair=D-E
+third_contacts=43
+hbond_total=46
+salt_bridge_total=4

@@ -1,0 +1,3 @@
+# review queue -- one entry per line: <ticket-id> <summary>
+4821 rollback guard
+5133 telemetry opt-out

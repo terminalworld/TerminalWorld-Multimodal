@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "violating_source": "203.0.113.201",
+  "presented_agent": "FriendlySearchBot",
+  "violated_path": "/api/v1/prices",
+  "top_host_role": "verified_crawler",
+  "phase_order": "scrape_then_crawl",
+  "action": "block_violating_source_only"
+}

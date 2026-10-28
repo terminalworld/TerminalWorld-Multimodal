@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "name": "oracle",
+  "steps": [
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 2500
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "0"
+        }
+      },
+      "settleMs": 1200
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<space>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jjj"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<space>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-d>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<tab>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 1200
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-r>"
+        }
+      },
+      "settleMs": 1200
+    }
+  ]
+}

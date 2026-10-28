@@ -1,0 +1,5 @@
+{
+  "type": "terminalworld_tui",
+  "license": "Pfam/InterPro seed alignments (CC0)",
+  "generation_method": "tui_env_manifest_import"
+}

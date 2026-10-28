@@ -1,0 +1,10 @@
+{
+  "type": "direct_curated",
+  "repository": "https://salsa.debian.org/debian/bsdgames",
+  "versions": {
+    "bsdgames": "2.17-29+b1",
+    "debian": "bookworm"
+  },
+  "license": "BSD-3-Clause",
+  "generation_method": "real_bsd_atc+custom_sector+fixed_seed+family_specific_root_monitor"
+}

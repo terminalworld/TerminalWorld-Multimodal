@@ -1,0 +1,50 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VTODO
+UID:t1@example.test
+PRIORITY:1
+SUMMARY:Page incident commander
+END:VTODO
+BEGIN:VTODO
+UID:t2@example.test
+PRIORITY:2
+SUMMARY:Renew vendor token
+END:VTODO
+BEGIN:VTODO
+UID:t3@example.test
+PRIORITY:3
+SUMMARY:Draft incident notes
+END:VTODO
+BEGIN:VTODO
+UID:t4@example.test
+PRIORITY:4
+SUMMARY:Archive closed incident
+END:VTODO
+BEGIN:VTODO
+UID:t5@example.test
+PRIORITY:5
+SUMMARY:Return obsolete badge
+END:VTODO
+BEGIN:VTODO
+UID:t6@example.test
+PRIORITY:7
+SUMMARY:Review capacity roadmap
+END:VTODO
+BEGIN:VTODO
+UID:t7@example.test
+PRIORITY:7
+SUMMARY:Review capacity roadmap FY27
+END:VTODO
+BEGIN:VEVENT
+UID:c1@example.test
+DTSTART:20260723T100000
+DTEND:20260723T110000
+SUMMARY:Planning hold
+END:VEVENT
+BEGIN:VEVENT
+UID:c2@example.test
+DTSTART:20260722T160000
+DTEND:20260722T163000
+SUMMARY:Roadmap follow-up dry run
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,10 @@
+{
+ "question": "near-to-far color order from the default viewpoint (camera on +z)",
+ "order": [
+  "red",
+  "blue",
+  "green",
+  "yellow",
+  "magenta"
+ ]
+}

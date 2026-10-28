@@ -1,0 +1,1 @@
+"""Synthetic mark-resolution package."""

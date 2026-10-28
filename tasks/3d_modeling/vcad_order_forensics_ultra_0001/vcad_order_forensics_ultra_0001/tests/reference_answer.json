@@ -1,0 +1,25 @@
+{
+  "labelling": "analytic (tests/csg_eval.py), from the intended part",
+  "pitch_mm": 2.5,
+  "offset_mm": 1.25,
+  "surface_band_mm": 0.6,
+  "bounds_min": [
+    -10.0,
+    -10.0,
+    -10.0
+  ],
+  "bounds_max": [
+    110.0,
+    80.0,
+    30.0
+  ],
+  "lattice_points": 27648,
+  "kept_points": 27482,
+  "dropped_near_surface": 166,
+  "material_points": 8240,
+  "outer_pitch_mm": 10.0,
+  "outer_points": 5420,
+  "intended_sha256": "87e72776da2a112e3a846a105950fa96c42d01dc7e97f59843b39689d6f54f21",
+  "shipped_part_wrong_points": 350,
+  "reference_sha256": "2ea98b656a4c2816a90c7522330f5d99123b2ec7527997f5b2ff8dff2e6b2d25"
+}

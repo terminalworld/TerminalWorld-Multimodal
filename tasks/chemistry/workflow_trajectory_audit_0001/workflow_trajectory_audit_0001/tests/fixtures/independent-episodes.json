@@ -1,0 +1,137 @@
+[
+  {
+    "start_frame": 12,
+    "end_frame": 12,
+    "event_type": "temporary",
+    "element_pair": "C-H",
+    "fragment_atoms": 1,
+    "site_first_frame": 12,
+    "atom_indices_0": [
+      87,
+      95
+    ],
+    "fragment_indices_0": [
+      95
+    ]
+  },
+  {
+    "start_frame": 31,
+    "end_frame": 31,
+    "event_type": "temporary",
+    "element_pair": "C-H",
+    "fragment_atoms": 1,
+    "site_first_frame": 31,
+    "atom_indices_0": [
+      184,
+      194
+    ],
+    "fragment_indices_0": [
+      194
+    ]
+  },
+  {
+    "start_frame": 39,
+    "end_frame": 42,
+    "event_type": "temporary",
+    "element_pair": "C-H",
+    "fragment_atoms": 1,
+    "site_first_frame": 39,
+    "atom_indices_0": [
+      281,
+      288
+    ],
+    "fragment_indices_0": [
+      288
+    ]
+  },
+  {
+    "start_frame": 53,
+    "end_frame": 55,
+    "event_type": "temporary",
+    "element_pair": "C-H",
+    "fragment_atoms": 1,
+    "site_first_frame": 53,
+    "atom_indices_0": [
+      461,
+      473
+    ],
+    "fragment_indices_0": [
+      473
+    ]
+  },
+  {
+    "start_frame": 60,
+    "end_frame": 179,
+    "event_type": "permanent",
+    "element_pair": "C-C",
+    "fragment_atoms": 4,
+    "site_first_frame": 60,
+    "atom_indices_0": [
+      361,
+      362
+    ],
+    "fragment_indices_0": [
+      362,
+      367,
+      368,
+      369
+    ]
+  },
+  {
+    "start_frame": 103,
+    "end_frame": 105,
+    "event_type": "temporary",
+    "element_pair": "C-H",
+    "fragment_atoms": 1,
+    "site_first_frame": 39,
+    "atom_indices_0": [
+      281,
+      288
+    ],
+    "fragment_indices_0": [
+      288
+    ]
+  },
+  {
+    "start_frame": 121,
+    "end_frame": 122,
+    "event_type": "temporary",
+    "element_pair": "C-H",
+    "fragment_atoms": 1,
+    "site_first_frame": 121,
+    "atom_indices_0": [
+      376,
+      384
+    ],
+    "fragment_indices_0": [
+      384
+    ]
+  },
+  {
+    "start_frame": 147,
+    "end_frame": 179,
+    "event_type": "permanent",
+    "element_pair": "C-C",
+    "fragment_atoms": 13,
+    "site_first_frame": 147,
+    "atom_indices_0": [
+      138,
+      139
+    ],
+    "fragment_indices_0": [
+      139,
+      140,
+      141,
+      142,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155
+    ]
+  }
+]

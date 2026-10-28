@@ -1,0 +1,1 @@
+"""Synthetic labeled-array package."""

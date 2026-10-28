@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "name": "oracle",
+  "steps": [
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 700
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "2"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 300
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 700
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 300
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<space>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 500
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 300
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "j"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<space>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 300
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "c"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 400
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "increase production timeout"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 200
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 1000
+      }
+    }
+  ]
+}

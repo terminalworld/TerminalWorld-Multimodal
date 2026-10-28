@@ -1,0 +1,6 @@
+{
+  "type": "direct_curated",
+  "repository": "https://github.com/dariober/ASCIIGenome",
+  "license": "ASCIIGenome MIT; reads from GIAB HG002 (NIST, public domain); GRCh38 reference",
+  "generation_method": "giab_benchmark_slice+anonymized_contig+shifted_coordinates+independent_pileup_truth"
+}

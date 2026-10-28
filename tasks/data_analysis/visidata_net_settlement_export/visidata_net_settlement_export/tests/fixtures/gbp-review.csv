@@ -1,0 +1,4 @@
+settlement_id,merchant,currency,amount,fee,state,net
+S-207,West Books,GBP,250.00,25.00,settled,225.0
+S-201,North Shop,GBP,145.00,5.00,settled,140.0
+S-206,East Cafe,GBP,110.00,4.00,settled,106.0

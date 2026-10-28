@@ -1,0 +1,10 @@
+largest_pair=C-D
+largest_contacts=87
+largest_min_dist=2.6
+closest_contact=C:ARG54-D:ASP103
+second_pair=A-C
+second_contacts=32
+third_pair=A-D
+third_contacts=27
+hbond_total=25
+salt_bridge_total=3

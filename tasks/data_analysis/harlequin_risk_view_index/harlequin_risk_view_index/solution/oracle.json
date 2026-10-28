@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "name": "oracle",
+  "steps": [
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 1200
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "CREATE VIEW regional_risk(asset_id,region,risk_band,owner) AS<cr>SELECT asset_id, region,<cr>CASE WHEN score >= 90 THEN 'critical' ELSE 'elevated' END, owner<cr>FROM assets<cr>WHERE status='active' AND score >= 70<cr>ORDER BY score DESC, asset_id ASC;"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-j>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 900
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-n>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "CREATE INDEX idx_assets_active_region_score<cr>ON assets(region, score DESC) WHERE status='active';"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-j>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 900
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-n>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "COMMIT;"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-j>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 1800
+      }
+    }
+  ]
+}

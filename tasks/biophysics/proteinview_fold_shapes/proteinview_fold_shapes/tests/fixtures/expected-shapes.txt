@@ -1,0 +1,6 @@
+protein-1=4-layer-sandwich
+protein-2=2-layer-sandwich
+protein-3=alpha-beta-horseshoe
+protein-4=beta-solenoid
+protein-5=3-layer-sandwich
+protein-6=beta-barrel

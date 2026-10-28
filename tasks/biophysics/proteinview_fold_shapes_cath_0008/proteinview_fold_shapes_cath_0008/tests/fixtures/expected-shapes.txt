@@ -1,0 +1,6 @@
+protein-1=alpha-beta-barrel
+protein-2=4-layer-sandwich
+protein-3=2-layer-sandwich
+protein-4=3-layer-sandwich
+protein-5=beta-barrel
+protein-6=orthogonal-bundle

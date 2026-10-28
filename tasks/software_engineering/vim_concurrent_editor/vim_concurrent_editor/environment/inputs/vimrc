@@ -1,0 +1,14 @@
+" Task vimrc -- spike S9 configuration: CursorHold + checktime passively
+" surfaces external file changes after the agent's next keypress, and the
+" built-in write gate ("WARNING: The file has been changed since reading
+" it!!!") blocks every stale write regardless.
+set nocompatible
+set updatetime=300
+set noswapfile
+set nobackup
+set nowritebackup
+set noautoread
+set laststatus=2
+set ruler
+autocmd CursorHold * checktime
+" Do NOT use timer_start for checktime: unreliable under a PTY (spike S9 D2).

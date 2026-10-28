@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "name": "partial",
+  "steps": [
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 2500
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "0"
+        }
+      },
+      "settleMs": 1200
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-d>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<tab>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 800
+    }
+  ]
+}

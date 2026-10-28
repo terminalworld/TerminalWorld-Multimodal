@@ -1,0 +1,6 @@
+protein-1=alpha-alpha-barrel
+protein-2=7-propeller
+protein-3=sandwich
+protein-4=6-propeller
+protein-5=5-propeller
+protein-6=beta-solenoid

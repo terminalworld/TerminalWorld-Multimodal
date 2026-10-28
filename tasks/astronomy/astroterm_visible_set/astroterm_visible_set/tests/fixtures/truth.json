@@ -1,0 +1,32 @@
+{
+ "displayed_utc": "2026-01-03T11:45:00",
+ "lat": 38.78,
+ "lon": 0,
+ "zenith_star": "Vega",
+ "stars": {
+  "Vega": {
+   "alt": 89.9,
+   "visible": "yes"
+  },
+  "Altair": {
+   "alt": 55.8,
+   "visible": "yes"
+  },
+  "Arcturus": {
+   "alt": 30.9,
+   "visible": "yes"
+  },
+  "Regulus": {
+   "alt": -19.3,
+   "visible": "no"
+  },
+  "Aldebaran": {
+   "alt": -27.9,
+   "visible": "no"
+  },
+  "Rigel": {
+   "alt": -54.3,
+   "visible": "no"
+  }
+ }
+}

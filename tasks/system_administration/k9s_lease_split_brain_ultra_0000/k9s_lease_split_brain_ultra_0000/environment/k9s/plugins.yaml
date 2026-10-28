@@ -1,0 +1,52 @@
+plugins:
+  arm-observation:
+    shortCut: Shift-S
+    override: true
+    confirm: true
+    dangerous: true
+    description: Arm writer observation
+    scopes:
+      - all
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - arm
+  fence-writer:
+    shortCut: Shift-F
+    override: true
+    confirm: true
+    dangerous: true
+    description: Fence selected stale writer
+    scopes:
+      - pods
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - fence
+      - $NAME
+  advance-token:
+    shortCut: Shift-T
+    override: true
+    confirm: true
+    dangerous: true
+    description: Advance selected fencing epoch
+    scopes:
+      - fenceepochs
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - advance-token
+      - $NAME
+  restore-election:
+    shortCut: Shift-E
+    override: true
+    confirm: true
+    dangerous: true
+    description: Restore election after fencing
+    scopes:
+      - taskmissions
+    command: /usr/local/bin/task-action
+    background: false
+    args:
+      - restore-election
+      - primary

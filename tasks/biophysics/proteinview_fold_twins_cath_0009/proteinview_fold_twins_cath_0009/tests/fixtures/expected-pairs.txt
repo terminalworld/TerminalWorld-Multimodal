@@ -1,0 +1,4 @@
+pair=protein-2,protein-12
+pair=protein-5,protein-11
+pair=protein-6,protein-9
+pair=protein-7,protein-15

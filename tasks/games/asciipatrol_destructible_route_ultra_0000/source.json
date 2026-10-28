@@ -1,0 +1,7 @@
+{
+  "type": "direct_curated",
+  "repository": "https://github.com/msokalski/ascii-patrol",
+  "commit": "bd3bd7c4eebddc90c3aa793b14b4a9ff11b2637c",
+  "license": "GPL-3.0",
+  "generation_method": "unmodified_native_build+real_time_single_attempt+native_record+root_monitor"
+}

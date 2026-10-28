@@ -1,0 +1,47 @@
+{
+  "tool_frame_blocks": {
+    "plate": [
+      [
+        -15,
+        5
+      ],
+      [
+        -7.5,
+        7.5
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "neck": [
+      [
+        -2.5,
+        2.5
+      ],
+      [
+        -2.5,
+        2.5
+      ],
+      [
+        5,
+        45
+      ]
+    ],
+    "spur": [
+      [
+        0,
+        5
+      ],
+      [
+        7.5,
+        12.5
+      ],
+      [
+        0,
+        2.5
+      ]
+    ]
+  },
+  "note": "The original tool. Any tool that machines the same block passes; the neck above the blank is unconstrained."
+}

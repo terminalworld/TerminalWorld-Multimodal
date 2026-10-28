@@ -1,0 +1,5 @@
+mode	calibration_status	instrument
+6	pass	IR-A
+9	fail	IR-A
+25	pass	IR-A
+50	pass	IR-A

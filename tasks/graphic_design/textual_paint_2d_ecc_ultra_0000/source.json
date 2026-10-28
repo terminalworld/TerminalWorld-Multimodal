@@ -1,0 +1,7 @@
+{
+  "type": "direct_curated",
+  "repository": "https://github.com/1j01/textual-paint",
+  "commit": "d61de649a6a3a660d2b024e4259d99acbd45116b",
+  "license": "MIT",
+  "generation_method": "custom_dual_symbol_code+row_column_parity+interleaved_complement+deterministic_bit_flips"
+}

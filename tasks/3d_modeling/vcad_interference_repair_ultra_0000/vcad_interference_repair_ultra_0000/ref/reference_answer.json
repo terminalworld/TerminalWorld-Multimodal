@@ -1,0 +1,17 @@
+{
+  "placement": {
+    "first": 45.0,
+    "middle": 90.0,
+    "last": 100.0
+  },
+  "also_accepted": {
+    "first": 50.0,
+    "middle": 90.0,
+    "last": 100.0
+  },
+  "moves_from_shipped": {
+    "first": "+35",
+    "middle": "+65",
+    "last": "+50"
+  }
+}

@@ -1,0 +1,2891 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 8a46771..2d96b82 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -125,6 +125,12 @@ version = "1.25.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "c8efb64bd706a16a1bdde310ae86b351e4d21550d98d056f22f8a7f7a2183fec"
+ 
++[[package]]
++name = "byteorder-lite"
++version = "0.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8f1fe948ff07f4bd06c30984e69f5b4899c516a3ef74f34df92a2df2ab535495"
++
+ [[package]]
+ name = "castaway"
+ version = "0.2.4"
+@@ -444,6 +450,15 @@ dependencies = [
+  "regex",
+ ]
+ 
++[[package]]
++name = "fdeflate"
++version = "0.3.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
++dependencies = [
++ "simd-adler32",
++]
++
+ [[package]]
+ name = "filedescriptor"
+ version = "0.8.3"
+@@ -756,6 +771,19 @@ dependencies = [
+  "icu_properties",
+ ]
+ 
++[[package]]
++name = "image"
++version = "0.25.10"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "85ab80394333c02fe689eaf900ab500fbd0c2213da414687ebf995a65d5a6104"
++dependencies = [
++ "bytemuck",
++ "byteorder-lite",
++ "moxcms",
++ "num-traits",
++ "png",
++]
++
+ [[package]]
+ name = "indexmap"
+ version = "2.14.0"
+@@ -971,6 +999,16 @@ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+ 
++[[package]]
++name = "moxcms"
++version = "0.8.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "bb85c154ba489f01b25c0d36ae69a87e4a1c73a72631fc6c0eb6dde34a73e44b"
++dependencies = [
++ "num-traits",
++ "pxfm",
++]
++
+ [[package]]
+ name = "nix"
+ version = "0.29.0"
+@@ -1253,6 +1291,19 @@ version = "0.2.17"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+ 
++[[package]]
++name = "png"
++version = "0.18.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "60769b8b31b2a9f263dae2776c37b1b28ae246943cf719eb6946a1db05128a61"
++dependencies = [
++ "bitflags 2.11.1",
++ "crc32fast",
++ "fdeflate",
++ "flate2",
++ "miniz_oxide",
++]
++
+ [[package]]
+ name = "portable-atomic"
+ version = "1.13.1"
+@@ -1293,6 +1344,12 @@ dependencies = [
+  "unicode-ident",
+ ]
+ 
++[[package]]
++name = "pxfm"
++version = "0.1.30"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
++
+ [[package]]
+ name = "quote"
+ version = "1.0.45"
+@@ -1419,16 +1476,6 @@ dependencies = [
+  "ratatui-widgets",
+ ]
+ 
+-[[package]]
+-name = "ratatui-ratty"
+-version = "0.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9a4628ffc4abd26ae6da794639f146c5f3922803a9ad9775054e957371a84dbe"
+-dependencies = [
+- "base64",
+- "ratatui-core",
+-]
+-
+ [[package]]
+ name = "ratatui-termwiz"
+ version = "0.1.0"
+@@ -1468,8 +1515,8 @@ dependencies = [
+  "directories",
+  "ratatui",
+  "ratatui-code-editor",
+- "ratatui-ratty",
+  "serde",
++ "termview",
+  "ureq",
+ ]
+ 
+@@ -1907,6 +1954,14 @@ dependencies = [
+  "libc",
+ ]
+ 
++[[package]]
++name = "termview"
++version = "0.10.0"
++dependencies = [
++ "base64",
++ "image",
++]
++
+ [[package]]
+ name = "termwiz"
+ version = "0.23.3"
+diff --git a/Cargo.toml b/Cargo.toml
+index f676d88..6f4364e 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -20,7 +20,7 @@ exclude = [
+ 
+ [dependencies]
+ ratatui = "0.30.0"
+-ratatui-ratty = "0.3.0"
++termview = { path = "vendor/termview" }
+ ratatui-code-editor = { version = "0.0.4", features = ["crossterm"] }
+ crossterm = "0.29.0"
+ anyhow = "1"
+diff --git a/src/app.rs b/src/app.rs
+index 9e024b2..ba72e3f 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -51,6 +51,9 @@ pub struct App {
+     console_area: Rect,
+     preview_area: Rect,
+     should_quit: bool,
++    /// View-only preview (reference / section): no editor, no builds,
++    /// no file access; only camera and quit.
++    view_only: bool,
+ }
+ 
+ impl App {
+@@ -108,12 +111,40 @@ impl App {
+             console_area: Rect::default(),
+             preview_area: Rect::default(),
+             should_quit: false,
++            view_only: false,
+         })
+     }
+ 
++    /// Open the editor on a specific workspace file instead of the default.
++    pub fn with_workspace(path: std::path::PathBuf) -> anyhow::Result<Self> {
++        let mut app = Self::new()?;
++        app.editor.open_file(path)?;
++        if let Some(build) = &app.build {
++            build.submit(app.editor.current_text().to_string());
++        }
++        Ok(app)
++    }
++
++    /// A view-only viewer of a body STL plus an optional red cap STL.
++    pub fn viewer(body: &[u8], cap: Option<&[u8]>) -> anyhow::Result<Self> {
++        let mut app = Self::new()?;
++        app.view_only = true;
++        app.fullscreen = true;
++        app.focus = Focus::Viewer;
++        app.build = None; // no rebuilds in a viewer
++        app.install = None;
++        app.preview.set_meshes(body, cap);
++        Ok(app)
++    }
++
+     pub fn run(&mut self, terminal: &mut DefaultTerminal) -> anyhow::Result<()> {
+         while !self.should_quit {
+             terminal.draw(|frame| self.draw(frame))?;
++            // Paint the Sixel preview after ratatui flushed its cells, to
++            // the same stdout fd; the mesh region was left blank so this is
++            // the only thing that draws there.
++            let mut out = std::io::stdout().lock();
++            self.preview.emit(&mut out)?;
+             self.pump_events()?;
+         }
+         let _ = self.preview.clear();
+@@ -202,6 +233,7 @@ impl App {
+     }
+ 
+     fn pump_events(&mut self) -> anyhow::Result<()> {
++        let chrome_before = self.menu_popup.is_some() || self.prompt.is_some();
+         self.poll_install();
+         if event::poll(POLL_TIMEOUT)? {
+             let evt = event::read()?;
+@@ -212,6 +244,12 @@ impl App {
+                 self.handle_mesh(msg)?;
+             }
+         }
++        // A popup that drew over the mesh area, then closed, left blank
++        // cells there; repaint the image over them.
++        let chrome_after = self.menu_popup.is_some() || self.prompt.is_some();
++        if chrome_before || chrome_after {
++            self.preview.invalidate();
++        }
+         Ok(())
+     }
+ 
+@@ -256,6 +294,21 @@ impl App {
+     }
+ 
+     fn handle_key(&mut self, key: KeyEvent) -> anyhow::Result<()> {
++        if self.view_only {
++            // A reference / section viewer: camera and quit only.
++            let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
++            match key.code {
++                KeyCode::Char('q') if ctrl => self.should_quit = true,
++                KeyCode::Char('z') => self.preview.zoom(1),
++                KeyCode::Char('x') => self.preview.zoom(-1),
++                KeyCode::Up => self.preview.rotate(-1, 0),
++                KeyCode::Down => self.preview.rotate(1, 0),
++                KeyCode::Left => self.preview.rotate(0, -1),
++                KeyCode::Right => self.preview.rotate(0, 1),
++                _ => {}
++            }
++            return Ok(());
++        }
+         if self.prompt.is_some() {
+             let result = self.prompt.as_mut().unwrap().on_key(key);
+             match result {
+@@ -372,17 +425,17 @@ impl App {
+     fn handle_viewer_key(&mut self, key: KeyEvent) -> anyhow::Result<()> {
+         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+         match key.code {
+-            KeyCode::Char('f') => self.fullscreen = !self.fullscreen,
+-            KeyCode::Char('z') => self.preview.zoom(1)?,
+-            KeyCode::Char('x') => self.preview.zoom(-1)?,
+-            KeyCode::Up if ctrl => self.preview.pan(0, 1)?,
+-            KeyCode::Down if ctrl => self.preview.pan(0, -1)?,
+-            KeyCode::Left if ctrl => self.preview.pan(-1, 0)?,
+-            KeyCode::Right if ctrl => self.preview.pan(1, 0)?,
+-            KeyCode::Up => self.preview.rotate(-1, 0)?,
+-            KeyCode::Down => self.preview.rotate(1, 0)?,
+-            KeyCode::Left => self.preview.rotate(0, -1)?,
+-            KeyCode::Right => self.preview.rotate(0, 1)?,
++            KeyCode::Char('f') => { self.fullscreen = !self.fullscreen; self.preview.invalidate(); }
++            KeyCode::Char('z') => self.preview.zoom(1),
++            KeyCode::Char('x') => self.preview.zoom(-1),
++            KeyCode::Up if ctrl => self.preview.pan(0, 1),
++            KeyCode::Down if ctrl => self.preview.pan(0, -1),
++            KeyCode::Left if ctrl => self.preview.pan(-1, 0),
++            KeyCode::Right if ctrl => self.preview.pan(1, 0),
++            KeyCode::Up => self.preview.rotate(-1, 0),
++            KeyCode::Down => self.preview.rotate(1, 0),
++            KeyCode::Left => self.preview.rotate(0, -1),
++            KeyCode::Right => self.preview.rotate(0, 1),
+             _ => {}
+         }
+         Ok(())
+diff --git a/src/core/openscad/mod.rs b/src/core/openscad/mod.rs
+index 48a20d9..84288ba 100644
+--- a/src/core/openscad/mod.rs
++++ b/src/core/openscad/mod.rs
+@@ -53,14 +53,15 @@ pub fn try_cached() -> Option<PathBuf> {
+             return Some(PathBuf::from(path));
+         }
+     }
+-
+-    let url = snapshot_url()?;
+-    let cache_path = cache_path_for(url).ok()?;
+-    if cache_path.exists() && is_executable(&cache_path) {
+-        Some(cache_path)
+-    } else {
+-        None
++    // No network download in this build: use the system openscad. The
++    // snapshot/install machinery below stays compiled but is never reached.
++    for candidate in ["/usr/bin/openscad", "/usr/local/bin/openscad"] {
++        let p = PathBuf::from(candidate);
++        if p.exists() {
++            return Some(p);
++        }
+     }
++    None
+ }
+ 
+ /// URL the install popup shows to the user, without kicking the download.
+diff --git a/src/core/openscad/runner.rs b/src/core/openscad/runner.rs
+index 8485e5c..1608b72 100644
+--- a/src/core/openscad/runner.rs
++++ b/src/core/openscad/runner.rs
+@@ -46,9 +46,20 @@ pub fn run_openscad(binary: &Path, source: &str) -> Result<Vec<u8>, BuildError>
+             stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+         });
+     }
+-    stl_to_obj(&output.stdout)
++    // Return the raw binary STL; the preview parses it into triangles in
++    // OpenSCAD's own Z-up frame (no Y-up swap, so the model sits on the
++    // renderer's z = 0 ground plane).
++    const HEADER: usize = 80;
++    if output.stdout.len() < HEADER + 4 {
++        return Err(BuildError::Parse(format!(
++            "openscad produced {} bytes, not a binary STL",
++            output.stdout.len()
++        )));
++    }
++    Ok(output.stdout)
+ }
+ 
++#[allow(dead_code)]
+ fn stl_to_obj(stl: &[u8]) -> Result<Vec<u8>, BuildError> {
+     const HEADER: usize = 80;
+     const COUNT_BYTES: usize = 4;
+diff --git a/src/main.rs b/src/main.rs
+index 2ba49be..a34be40 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -9,10 +9,24 @@ use crossterm::execute;
+ 
+ use crate::app::App;
+ 
++fn build_app() -> anyhow::Result<App> {
++    let args: Vec<String> = std::env::args().skip(1).collect();
++    if args.first().map(String::as_str) == Some("--view") {
++        // ratscad --view <body.stl> [cap.stl]: a view-only preview.
++        let body = std::fs::read(&args[1])?;
++        let cap = args.get(2).map(std::fs::read).transpose()?;
++        return App::viewer(&body, cap.as_deref());
++    }
++    match args.first() {
++        Some(path) => App::with_workspace(std::path::PathBuf::from(path)),
++        None => App::new(),
++    }
++}
++
+ fn main() -> anyhow::Result<()> {
+     let mut terminal = ratatui::init();
+     execute!(io::stdout(), EnableMouseCapture)?;
+-    let result = App::new().and_then(|mut app| app.run(&mut terminal));
++    let result = build_app().and_then(|mut app| app.run(&mut terminal));
+     let _ = execute!(io::stdout(), DisableMouseCapture);
+     ratatui::restore();
+     result
+diff --git a/src/ui/panels/preview/mod.rs b/src/ui/panels/preview/mod.rs
+index 1b7567c..11c8976 100644
+--- a/src/ui/panels/preview/mod.rs
++++ b/src/ui/panels/preview/mod.rs
+@@ -1,151 +1,205 @@
+ mod camera;
+ mod gizmo;
+ 
+-const GIZMO_WIDTH: u16 = 10;
+-const GIZMO_HEIGHT: u16 = 5;
+-
+-use std::io;
++use std::io::{self, Write};
+ 
+ use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+ use ratatui::Frame;
+ use ratatui::layout::{Position, Rect};
+ use ratatui::style::{Color, Style};
+ use ratatui::text::{Line, Span};
+-use ratatui::widgets::{Block, Borders, Clear, Paragraph, Widget};
+-use ratatui_ratty::{ObjectFormat, RattyGraphic, RattyGraphicSettings};
++use ratatui::widgets::{Block, Borders, Paragraph, Widget};
+ 
+-use crate::ui::theme::{desc_style, key_style};
++use termview::{Camera, GraphicsOutput, GraphicsProtocol, RenderBuffer, Triangle, Vec3};
+ 
+-const PREVIEW_ID: u32 = 1;
+-const DIMMED_BRIGHTNESS: f32 = 0.35;
+-const ACTIVE_BRIGHTNESS: f32 = 1.0;
++use crate::ui::theme::{desc_style, key_style};
+ 
++/// Software 3D preview rendered as Sixel (or the best protocol termview
++/// detects) directly into the terminal.  It writes nothing into the
++/// ratatui buffer for the mesh area: after `terminal.draw` returns, the
++/// app calls [`Preview::emit`] to paint the image at the recorded rect,
++/// and ratatui's diff never overwrites those cells because the widget
++/// leaves them blank.
+ pub struct PreviewPane {
+-    graphic: RattyGraphic<'static>,
++    gfx: GraphicsOutput,
++    buffer: RenderBuffer,
++    camera: Camera,
++    triangles: Vec<Triangle>,
+     has_mesh: bool,
++    /// The image needs re-emitting (mesh, camera, size or occlusion change).
++    dirty: bool,
++    /// Pixel size of one terminal cell (width, height) for this protocol.
++    cell: (u32, u32),
++    /// Last mesh rect in cells, for click/drag hit-testing and emission.
++    rect: Rect,
+     dragging: Option<Position>,
+ }
+ 
++const AZIMUTH_STEP: f32 = 15.0;
++const ELEVATION_STEP: f32 = 15.0;
++const ZOOM_FACTOR: f32 = 1.25;
++
+ impl PreviewPane {
+     pub fn new() -> Self {
+-        let graphic = RattyGraphic::new(
+-            RattyGraphicSettings::new("ratscad-live.obj")
+-                .id(PREVIEW_ID)
+-                .format(ObjectFormat::Obj)
+-                .animate(false)
+-                .scale(0.5)
+-                .brightness(ACTIVE_BRIGHTNESS)
+-                .color([255, 217, 112])
+-                .rotation([33.0, -125.0, 0.0]),
+-        );
++        let gfx = GraphicsOutput::new();
++        let cell = {
++            let caps = gfx.caps();
++            (caps.cell_width, caps.cell_height)
++        };
++        let mut camera = Camera::default();
++        camera.set_orbit(45.0, 30.0, 120.0, Vec3::new(0.0, 0.0, 0.0));
+         Self {
+-            graphic,
++            gfx,
++            buffer: RenderBuffer::new(10, 10),
++            camera,
++            triangles: Vec::new(),
+             has_mesh: false,
++            dirty: true,
++            cell,
++            rect: Rect::default(),
+             dragging: None,
+         }
+     }
+ 
+-    pub fn register_mesh(&mut self, obj_bytes: &[u8]) -> io::Result<()> {
+-        self.graphic.settings_mut().brightness = ACTIVE_BRIGHTNESS;
+-        self.graphic.register_payload(obj_bytes)?;
+-        self.has_mesh = true;
+-        Ok(())
+-    }
+-
+-    pub fn rotate(&mut self, dy: i8, dx: i8) -> io::Result<()> {
+-        const STEP_DEG: f32 = 5.0;
+-        self.graphic.settings_mut().rotation[0] += f32::from(dy) * STEP_DEG;
+-        self.graphic.settings_mut().rotation[1] += f32::from(dx) * STEP_DEG;
+-        if self.has_mesh {
+-            self.graphic.update()?;
++    fn parse_stl(stl: &[u8], color: [u8; 3], out: &mut Vec<Triangle>) {
++        const HEADER: usize = 80;
++        const TRI: usize = 50;
++        if stl.len() < HEADER + 4 {
++            return;
++        }
++        let count = (stl.len() - HEADER - 4) / TRI;
++        let base = HEADER + 4;
++        let f = |b: &[u8]| f32::from_le_bytes([b[0], b[1], b[2], b[3]]);
++        for i in 0..count {
++            let t = base + i * TRI + 12; // skip the per-face normal
++            let mut v = [[0.0f32; 3]; 3];
++            for (k, vk) in v.iter_mut().enumerate() {
++                let o = t + k * 12;
++                *vk = [f(&stl[o..o + 4]), f(&stl[o + 4..o + 8]), f(&stl[o + 8..o + 12])];
++            }
++            out.push(Triangle { v0: v[0], v1: v[1], v2: v[2], color, pick_id: 1 });
+         }
+-        Ok(())
+     }
+ 
+-    pub fn zoom(&mut self, direction: i8) -> io::Result<()> {
+-        let next = camera::scroll_to_scale(self.graphic.settings().scale, direction);
+-        self.graphic.settings_mut().scale = next;
+-        if self.has_mesh {
+-            self.graphic.update()?;
+-        }
++    /// Parse a binary STL (Z-up) into grey triangles and frame the camera.
++    pub fn register_mesh(&mut self, stl: &[u8]) -> io::Result<()> {
++        let mut tris = Vec::new();
++        Self::parse_stl(stl, [180, 180, 190], &mut tris);
++        self.frame_camera(&tris);
++        self.triangles = tris;
++        self.has_mesh = true;
++        self.dirty = true;
+         Ok(())
+     }
+ 
+-    pub fn pan(&mut self, dx: i8, dy: i8) -> io::Result<()> {
+-        const STEP_PX: f32 = 20.0;
+-        self.graphic.settings_mut().offset[0] += f32::from(dx) * STEP_PX;
+-        self.graphic.settings_mut().offset[1] += f32::from(dy) * STEP_PX;
+-        if self.has_mesh {
+-            self.graphic.update()?;
++    /// Load a grey body plus an optional red section cap (a second STL),
++    /// framing the camera on the body.
++    pub fn set_meshes(&mut self, body: &[u8], cap: Option<&[u8]>) {
++        let mut tris = Vec::new();
++        Self::parse_stl(body, [180, 180, 190], &mut tris);
++        self.frame_camera(&tris);
++        if let Some(cap) = cap {
++            Self::parse_stl(cap, [210, 40, 40], &mut tris);
+         }
+-        Ok(())
++        self.triangles = tris;
++        self.has_mesh = true;
++        self.dirty = true;
+     }
+ 
+-    pub fn set_dim(&mut self, dim: bool) -> io::Result<()> {
+-        let target = if dim { DIMMED_BRIGHTNESS } else { ACTIVE_BRIGHTNESS };
+-        if (self.graphic.settings().brightness - target).abs() > f32::EPSILON {
+-            self.graphic.settings_mut().brightness = target;
+-            if self.has_mesh {
+-                self.graphic.update()?;
++    /// Point the orbit target at the mesh centre and pick a distance that
++    /// fits it in view, so a rebuilt model always appears framed.
++    fn frame_camera(&mut self, tris: &[Triangle]) {
++        if tris.is_empty() {
++            return;
++        }
++        let mut lo = [f32::MAX; 3];
++        let mut hi = [f32::MIN; 3];
++        for t in tris {
++            for v in [t.v0, t.v1, t.v2] {
++                for a in 0..3 {
++                    lo[a] = lo[a].min(v[a]);
++                    hi[a] = hi[a].max(v[a]);
++                }
+             }
+         }
+-        Ok(())
++        let centre = Vec3::new(
++            (lo[0] + hi[0]) * 0.5,
++            (lo[1] + hi[1]) * 0.5,
++            (lo[2] + hi[2]) * 0.5,
++        );
++        let radius = ((hi[0] - lo[0]).powi(2) + (hi[1] - lo[1]).powi(2) + (hi[2] - lo[2]).powi(2))
++            .sqrt()
++            * 0.5;
++        let dist = (radius * 2.6).max(20.0);
++        let (saz, sel, sdist, stgt) = (self.camera.azimuth, self.camera.elevation, self.camera.distance, self.camera.target);
++        self.camera.set_orbit(saz, sel, dist, centre);
+     }
+ 
+     pub fn clear(&mut self) -> io::Result<()> {
+-        self.graphic.clear()?;
++        self.triangles.clear();
+         self.has_mesh = false;
++        self.dirty = true;
+         Ok(())
+     }
+ 
++    pub fn rotate(&mut self, d_elev: i8, d_azim: i8) {
++        let (saz, sel, sdist, stgt) = (self.camera.azimuth, self.camera.elevation, self.camera.distance, self.camera.target);
++        self.camera.set_orbit(
++            saz + f32::from(d_azim) * AZIMUTH_STEP,
++            (sel + f32::from(d_elev) * ELEVATION_STEP).clamp(-89.0, 89.0),
++            sdist,
++            stgt,
++        );
++        self.dirty = true;
++    }
++
++    pub fn zoom(&mut self, direction: i8) {
++        let (saz, sel, sdist, stgt) = (self.camera.azimuth, self.camera.elevation, self.camera.distance, self.camera.target);
++        let factor = if direction > 0 { 1.0 / ZOOM_FACTOR } else { ZOOM_FACTOR };
++        self.camera
++            .set_orbit(saz, sel, (sdist * factor).max(1.0), stgt);
++        self.dirty = true;
++    }
++
++    /// Pan is unsupported in the orbit camera; treat it as a small rotate so
++    /// the documented keys still change the view.
++    pub fn pan(&mut self, dx: i8, dy: i8) {
++        self.rotate(dy, dx);
++    }
++
++    pub fn set_dim(&mut self, _dim: bool) -> io::Result<()> {
++        Ok(())
++    }
++
++    /// Mark the image for re-emission (e.g. after a popup that drew over it
++    /// closes, or on resize).
++    pub fn invalidate(&mut self) {
++        self.dirty = true;
++    }
++
+     pub fn on_mouse(&mut self, event: MouseEvent) -> io::Result<()> {
+         let pos = Position::new(event.column, event.row);
+         match event.kind {
+-            MouseEventKind::Down(MouseButton::Left) => {
+-                self.dragging = Some(pos);
+-            }
++            MouseEventKind::Down(MouseButton::Left) => self.dragging = Some(pos),
+             MouseEventKind::Drag(MouseButton::Left) => {
+                 if let Some(prev) = self.dragging {
+-                    let dx = pos.x as i16 - prev.x as i16;
+-                    let dy = pos.y as i16 - prev.y as i16;
+-                    let [drx, dry] = camera::drag_to_rotation(dx, dy);
+-                    self.graphic.settings_mut().rotation[0] += drx;
+-                    self.graphic.settings_mut().rotation[1] += dry;
+-                    self.dragging = Some(pos);
+-                    if self.has_mesh {
+-                        self.graphic.update()?;
++                    let dx = (pos.x as i16 - prev.x as i16).signum() as i8;
++                    let dy = (pos.y as i16 - prev.y as i16).signum() as i8;
++                    if dx != 0 || dy != 0 {
++                        self.rotate(dy, dx);
+                     }
++                    self.dragging = Some(pos);
+                 }
+             }
+-            MouseEventKind::Up(MouseButton::Left) => {
+-                self.dragging = None;
+-            }
+-            MouseEventKind::ScrollUp => {
+-                let next = camera::scroll_to_scale(self.graphic.settings().scale, 1);
+-                self.graphic.settings_mut().scale = next;
+-                if self.has_mesh {
+-                    self.graphic.update()?;
+-                }
+-            }
+-            MouseEventKind::ScrollDown => {
+-                let next = camera::scroll_to_scale(self.graphic.settings().scale, -1);
+-                self.graphic.settings_mut().scale = next;
+-                if self.has_mesh {
+-                    self.graphic.update()?;
+-                }
+-            }
++            MouseEventKind::Up(MouseButton::Left) => self.dragging = None,
++            MouseEventKind::ScrollUp => self.zoom(1),
++            MouseEventKind::ScrollDown => self.zoom(-1),
+             _ => {}
+         }
+         Ok(())
+     }
+ 
+-    pub fn render_toolbar(
+-        &self,
+-        frame: &mut Frame<'_>,
+-        area: Rect,
+-        border: bool,
+-        show_keys: bool,
+-    ) {
++    pub fn render_toolbar(&self, frame: &mut Frame<'_>, area: Rect, border: bool, show_keys: bool) {
+         let content_area = if border {
+             let block = Block::default()
+                 .borders(Borders::LEFT)
+@@ -156,7 +210,6 @@ impl PreviewPane {
+         } else {
+             area
+         };
+-
+         if !show_keys {
+             return;
+         }
+@@ -164,8 +217,8 @@ impl PreviewPane {
+         let desc = desc_style();
+         let spans = vec![
+             Span::raw(" "),
+-            Span::styled("Ctrl + / ←↑↓→ ", key),
+-            Span::styled(" pan / rotate ", desc),
++            Span::styled(" ←↑↓→ ", key),
++            Span::styled(" rotate ", desc),
+             Span::styled(" z/x ", key),
+             Span::styled(" zoom ", desc),
+             Span::styled(" f ", key),
+@@ -174,7 +227,10 @@ impl PreviewPane {
+         frame.render_widget(Paragraph::new(Line::from(spans)), content_area);
+     }
+ 
+-    pub fn render(&self, frame: &mut Frame<'_>, area: Rect, border: bool) {
++    /// Record where the mesh should appear.  Only the left border is drawn
++    /// into the ratatui buffer; the mesh area is left blank so the Sixel
++    /// image shows through and ratatui never overwrites it.
++    pub fn render(&mut self, frame: &mut Frame<'_>, area: Rect, border: bool) {
+         let inner = if border {
+             let block = Block::default()
+                 .borders(Borders::LEFT)
+@@ -185,22 +241,36 @@ impl PreviewPane {
+         } else {
+             area
+         };
+-        frame.render_widget(Clear, inner);
+-
+-        if self.has_mesh {
+-            (&self.graphic).render(inner, frame.buffer_mut());
++        if inner != self.rect {
++            self.rect = inner;
++            self.dirty = true;
+         }
++    }
+ 
+-        let gw = GIZMO_WIDTH.min(inner.width);
+-        let gh = GIZMO_HEIGHT.min(inner.height);
+-        if gw >= 4 && gh >= 3 {
+-            let gizmo_area = Rect {
+-                x: inner.x,
+-                y: inner.y + inner.height - gh,
+-                width: gw,
+-                height: gh,
+-            };
+-            gizmo::render(frame, gizmo_area, self.graphic.settings().rotation);
++    /// After `terminal.draw`, paint the Sixel image if it changed.  `stdout`
++    /// is the same handle ratatui flushed to.
++    pub fn emit(&mut self, stdout: &mut impl Write) -> io::Result<()> {
++        if !self.dirty || self.rect.width < 2 || self.rect.height < 2 {
++            return Ok(());
++        }
++        let (cw, ch) = self.cell;
++        let (w, h) = match self.gfx.protocol() {
++            GraphicsProtocol::HalfBlock => (self.rect.width as u32, self.rect.height as u32 * 2),
++            GraphicsProtocol::Braille => (self.rect.width as u32 * 2, self.rect.height as u32 * 4),
++            _ => (self.rect.width as u32 * cw, self.rect.height as u32 * ch),
++        };
++        if self.buffer.width != w || self.buffer.height != h {
++            self.buffer = RenderBuffer::new(w.max(10), h.max(10));
+         }
++        self.buffer.clear(24, 24, 28);
++        if self.has_mesh {
++            termview::render_scene(&mut self.buffer, &self.triangles, &self.camera);
++        }
++        use crossterm::{cursor::MoveTo, queue};
++        queue!(stdout, MoveTo(self.rect.x, self.rect.y))?;
++        self.gfx.display(&self.buffer, stdout)?;
++        stdout.flush()?;
++        self.dirty = false;
++        Ok(())
+     }
+ }
+diff --git a/vendor/termview/Cargo.toml b/vendor/termview/Cargo.toml
+new file mode 100644
+index 0000000..e716b06
+--- /dev/null
++++ b/vendor/termview/Cargo.toml
+@@ -0,0 +1,10 @@
++[package]
++name = "termview"
++version = "0.10.0"
++edition = "2021"
++license = "MIT"
++description = "Render pixel buffers to any terminal — Kitty, Sixel, iTerm2, halfblock, braille"
++
++[dependencies]
++base64 = "0.22"
++image = { version = "0.25", default-features = false, features = ["png"] }
+diff --git a/vendor/termview/src/braille.rs b/vendor/termview/src/braille.rs
+new file mode 100644
+index 0000000..5a99f7f
+--- /dev/null
++++ b/vendor/termview/src/braille.rs
+@@ -0,0 +1,106 @@
++//! Braille character rendering.
++//!
++//! Converts pixel buffers to braille character art.
++
++use crate::buffer::RenderBuffer;
++
++/// Convert a render buffer to braille character art.
++///
++/// Each braille character represents a 2x4 pixel grid.
++/// Returns (width_chars, height_chars, string).
++pub fn buffer_to_braille(buffer: &RenderBuffer) -> (u16, u16, String) {
++    let char_width = (buffer.width / 2) as u16;
++    let char_height = (buffer.height / 4) as u16;
++
++    let mut result = String::with_capacity((char_width as usize + 1) * char_height as usize);
++
++    for cy in 0..char_height {
++        for cx in 0..char_width {
++            let px = (cx * 2) as u32;
++            let py = (cy * 4) as u32;
++
++            // Sample 2x4 pixels
++            let mut dots = 0u8;
++            let mut total_r = 0u32;
++            let mut total_g = 0u32;
++            let mut total_b = 0u32;
++            let mut count = 0u32;
++
++            // Braille dot pattern:
++            // 0 3
++            // 1 4
++            // 2 5
++            // 6 7
++            for dy in 0..4 {
++                for dx in 0..2 {
++                    let x = px + dx;
++                    let y = py + dy;
++                    if x < buffer.width && y < buffer.height {
++                        let idx = (y * buffer.width + x) as usize * 4;
++                        let r = buffer.pixels[idx] as u32;
++                        let g = buffer.pixels[idx + 1] as u32;
++                        let b = buffer.pixels[idx + 2] as u32;
++
++                        total_r += r;
++                        total_g += g;
++                        total_b += b;
++                        count += 1;
++
++                        // Threshold for "on" pixel
++                        let brightness = (r + g + b) / 3;
++                        if brightness > 50 {
++                            let bit = match (dx, dy) {
++                                (0, 0) => 0,
++                                (0, 1) => 1,
++                                (0, 2) => 2,
++                                (1, 0) => 3,
++                                (1, 1) => 4,
++                                (1, 2) => 5,
++                                (0, 3) => 6,
++                                (1, 3) => 7,
++                                _ => 0,
++                            };
++                            dots |= 1 << bit;
++                        }
++                    }
++                }
++            }
++
++            // Braille Unicode block starts at U+2800
++            let braille_char = char::from_u32(0x2800 + dots as u32).unwrap_or(' ');
++
++            // Get average color
++            if let (Some(r), Some(g), Some(b)) = (
++                total_r.checked_div(count),
++                total_g.checked_div(count),
++                total_b.checked_div(count),
++            ) {
++                // ANSI 24-bit color escape sequence
++                result.push_str(&format!(
++                    "\x1b[38;2;{};{};{}m{}",
++                    r as u8, g as u8, b as u8, braille_char
++                ));
++            } else {
++                result.push(' ');
++            }
++        }
++        result.push_str("\x1b[0m\n");
++    }
++
++    (char_width, char_height, result)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn test_braille_conversion() {
++        let mut buffer = RenderBuffer::new(4, 8);
++        buffer.clear(100, 100, 100);
++        let (w, h, s) = buffer_to_braille(&buffer);
++        assert_eq!(w, 2);
++        assert_eq!(h, 2);
++        assert!(!s.is_empty());
++    }
++}
+diff --git a/vendor/termview/src/buffer.rs b/vendor/termview/src/buffer.rs
+new file mode 100644
+index 0000000..6668fc9
+--- /dev/null
++++ b/vendor/termview/src/buffer.rs
+@@ -0,0 +1,184 @@
++//! RGBA pixel buffer with depth and pick IDs.
++
++/// RGBA pixel buffer with depth and pick IDs.
++pub struct RenderBuffer {
++    pub width: u32,
++    pub height: u32,
++    pub pixels: Vec<u8>,
++    pub depth: Vec<f32>,
++    /// Object ID per pixel for click-to-select (0 = background).
++    pub pick_ids: Vec<u32>,
++    /// Face normal per pixel (zero for background and grid), so crease
++    /// edges can be drawn where neighbouring pixels belong to faces of
++    /// different orientation.
++    pub normals: Vec<[f32; 3]>,
++}
++
++impl RenderBuffer {
++    pub fn new(width: u32, height: u32) -> Self {
++        let size = (width * height) as usize;
++        Self {
++            width,
++            height,
++            pixels: vec![0; size * 4],
++            depth: vec![f32::INFINITY; size],
++            pick_ids: vec![0; size],
++            normals: vec![[0.0; 3]; size],
++        }
++    }
++
++    pub fn clear(&mut self, r: u8, g: u8, b: u8) {
++        let size = (self.width * self.height) as usize;
++        for i in 0..size {
++            self.pixels[i * 4] = r;
++            self.pixels[i * 4 + 1] = g;
++            self.pixels[i * 4 + 2] = b;
++            self.pixels[i * 4 + 3] = 255;
++            self.depth[i] = f32::INFINITY;
++            self.pick_ids[i] = 0;
++            self.normals[i] = [0.0; 3];
++        }
++    }
++
++    pub(crate) fn set_pixel_with_id(
++        &mut self,
++        x: u32,
++        y: u32,
++        z: f32,
++        color: [u8; 3],
++        pick_id: u32,
++    ) {
++        if x >= self.width || y >= self.height {
++            return;
++        }
++        let idx = (y * self.width + x) as usize;
++        if z < self.depth[idx] {
++            self.depth[idx] = z;
++            self.pixels[idx * 4] = color[0];
++            self.pixels[idx * 4 + 1] = color[1];
++            self.pixels[idx * 4 + 2] = color[2];
++            self.pixels[idx * 4 + 3] = 255;
++            self.pick_ids[idx] = pick_id;
++            self.normals[idx] = [0.0; 3];
++        }
++    }
++
++    /// Like `set_pixel_with_id`, recording the face normal for edge drawing.
++    pub(crate) fn set_pixel_with_normal(
++        &mut self,
++        x: u32,
++        y: u32,
++        z: f32,
++        color: [u8; 3],
++        pick_id: u32,
++        normal: [f32; 3],
++    ) {
++        if x >= self.width || y >= self.height {
++            return;
++        }
++        let idx = (y * self.width + x) as usize;
++        if z < self.depth[idx] {
++            self.depth[idx] = z;
++            self.pixels[idx * 4] = color[0];
++            self.pixels[idx * 4 + 1] = color[1];
++            self.pixels[idx * 4 + 2] = color[2];
++            self.pixels[idx * 4 + 3] = 255;
++            self.pick_ids[idx] = pick_id;
++            self.normals[idx] = normal;
++        }
++    }
++
++    /// Darken pixels on crease and silhouette edges: where a neighbour has a
++    /// clearly different face normal, or a depth step, or is background.
++    /// This is what makes a recess whose floor is parallel to the face
++    /// around it visible under flat shading, as the edge lines of a CAD
++    /// viewer do.
++    pub fn draw_edges(&mut self, depth_step: f32, normal_dot: f32) {
++        let w = self.width as usize;
++        let h = self.height as usize;
++        let mut edge = vec![false; w * h];
++        for y in 0..h {
++            for x in 0..w {
++                let i = y * w + x;
++                if self.pick_ids[i] == 0 {
++                    continue;
++                }
++                let n = self.normals[i];
++                let z = self.depth[i];
++                for (nx, ny) in [(x + 1, y), (x, y + 1), (x.wrapping_sub(1), y), (x, y.wrapping_sub(1))] {
++                    if nx >= w || ny >= h {
++                        continue;
++                    }
++                    let j = ny * w + nx;
++                    let other_object = self.pick_ids[j] == 0;
++                    let m = self.normals[j];
++                    let dot = n[0] * m[0] + n[1] * m[1] + n[2] * m[2];
++                    let dz = (self.depth[j] - z).abs();
++                    if other_object || dot < normal_dot || dz > depth_step {
++                        // Only the nearer pixel of a depth step takes the line,
++                        // so silhouettes stay one pixel wide.
++                        if !(dz > depth_step && self.depth[j] < z) {
++                            edge[i] = true;
++                        }
++                        break;
++                    }
++                }
++            }
++        }
++        for (i, is_edge) in edge.iter().enumerate() {
++            if *is_edge {
++                for c in 0..3 {
++                    self.pixels[i * 4 + c] = (self.pixels[i * 4 + c] as f32 * 0.35) as u8;
++                }
++            }
++        }
++    }
++
++    /// Look up the pick ID at a terminal cell position (half-block coordinates).
++    pub fn pick_at(&self, col: u16, row: u16) -> u32 {
++        // Half-block: each terminal row = 2 pixel rows
++        let px = col as u32;
++        let py = (row as u32) * 2;
++        if px < self.width && py < self.height {
++            let idx = (py * self.width + px) as usize;
++            if idx < self.pick_ids.len() {
++                return self.pick_ids[idx];
++            }
++        }
++        0
++    }
++
++    /// Look up pick ID mapping terminal coords to pixel coords based on protocol.
++    pub fn pick_at_for_protocol(
++        &self,
++        col: u16,
++        row: u16,
++        cell_width: u32,
++        cell_height: u32,
++    ) -> u32 {
++        // Map terminal cell center to pixel buffer
++        let px = col as u32 * cell_width + cell_width / 2;
++        let py = row as u32 * cell_height + cell_height / 2;
++        if px < self.width && py < self.height {
++            let idx = (py * self.width + px) as usize;
++            if idx < self.pick_ids.len() {
++                return self.pick_ids[idx];
++            }
++        }
++        0
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn test_render_buffer() {
++        let buffer = RenderBuffer::new(100, 50);
++        assert_eq!(buffer.width, 100);
++        assert_eq!(buffer.height, 50);
++        assert_eq!(buffer.pixels.len(), 100 * 50 * 4);
++        assert_eq!(buffer.depth.len(), 100 * 50);
++    }
++}
+diff --git a/vendor/termview/src/lib.rs b/vendor/termview/src/lib.rs
+new file mode 100644
+index 0000000..5633993
+--- /dev/null
++++ b/vendor/termview/src/lib.rs
+@@ -0,0 +1,21 @@
++//! Render pixel buffers to any terminal.
++//!
++//! Supports multiple terminal graphics protocols:
++//! - Kitty graphics (best quality)
++//! - iTerm2 inline images
++//! - Sixel graphics (wide compatibility)
++//! - Unicode half-blocks (true color fallback)
++//! - Braille characters (widest compatibility)
++
++mod braille;
++mod buffer;
++mod output;
++pub mod protocols;
++mod rasterize;
++mod terminal;
++
++pub use braille::*;
++pub use buffer::*;
++pub use output::*;
++pub use rasterize::*;
++pub use terminal::*;
+diff --git a/vendor/termview/src/output.rs b/vendor/termview/src/output.rs
+new file mode 100644
+index 0000000..16e281a
+--- /dev/null
++++ b/vendor/termview/src/output.rs
+@@ -0,0 +1,272 @@
++//! Unified graphics output manager.
++//!
++//! Provides a single interface for rendering to any supported terminal graphics protocol.
++
++#![allow(dead_code)]
++
++use std::io::{self, Write};
++
++use crate::protocols::{kitty, sixel};
++use crate::terminal::{GraphicsProtocol, TerminalCaps};
++use crate::{buffer_to_braille, RenderBuffer};
++
++/// Graphics output manager that automatically uses the best available protocol.
++pub struct GraphicsOutput {
++    caps: TerminalCaps,
++    image_id: u32,
++    /// Whether running inside tmux (for passthrough wrapping).
++    in_tmux: bool,
++}
++
++impl Default for GraphicsOutput {
++    fn default() -> Self {
++        Self::new()
++    }
++}
++
++impl GraphicsOutput {
++    /// Create a new graphics output manager with auto-detected capabilities.
++    pub fn new() -> Self {
++        let caps = TerminalCaps::detect();
++        let in_tmux = caps.in_tmux;
++        Self {
++            caps,
++            image_id: 1,
++            in_tmux,
++        }
++    }
++
++    /// Create a graphics output manager with explicit capabilities.
++    pub fn with_caps(caps: TerminalCaps) -> Self {
++        let in_tmux = caps.in_tmux;
++        Self {
++            caps,
++            image_id: 1,
++            in_tmux,
++        }
++    }
++
++    /// Get the detected graphics protocol.
++    pub fn protocol(&self) -> GraphicsProtocol {
++        self.caps.protocol
++    }
++
++    /// Get the terminal capabilities.
++    pub fn caps(&self) -> &TerminalCaps {
++        &self.caps
++    }
++
++    /// Render buffer to terminal at current cursor position.
++    pub fn display(&mut self, buffer: &RenderBuffer, stdout: &mut impl Write) -> io::Result<()> {
++        match self.caps.protocol {
++            GraphicsProtocol::Kitty => {
++                let img = kitty::render_buffer_to_kitty(buffer, self.image_id);
++                self.image_id = self.image_id.wrapping_add(1);
++                if self.image_id == 0 {
++                    self.image_id = 1;
++                }
++                img.display(stdout, self.in_tmux)
++            }
++            GraphicsProtocol::ITerm2 => self.display_iterm2(buffer, stdout),
++            GraphicsProtocol::Sixel => {
++                let mut encoder = sixel::SixelEncoder::new(buffer.width, buffer.height);
++                let sixel_data = encoder.encode(&buffer.pixels);
++                write!(stdout, "{}", sixel_data)
++            }
++            GraphicsProtocol::HalfBlock => self.display_halfblock(buffer, stdout),
++            GraphicsProtocol::Braille => {
++                let (_, _, braille) = buffer_to_braille(buffer);
++                write!(stdout, "{}", braille)
++            }
++        }
++    }
++
++    /// Display image using iTerm2 inline image protocol.
++    fn display_iterm2(&self, buffer: &RenderBuffer, stdout: &mut impl Write) -> io::Result<()> {
++        use base64::{engine::general_purpose::STANDARD, Engine};
++
++        // Encode as PNG for smaller size
++        let png_data = self.encode_png(buffer)?;
++        let b64 = STANDARD.encode(&png_data);
++
++        // iTerm2 inline images: OSC 1337 ; File=inline=1:BASE64 ST
++        write!(
++            stdout,
++            "\x1b]1337;File=inline=1;width=auto;height=auto:{}\x07",
++            b64
++        )
++    }
++
++    /// Display using Unicode half-block characters.
++    ///
++    /// Each character cell represents 2 vertical pixels using the upper half block character.
++    fn display_halfblock(&self, buffer: &RenderBuffer, stdout: &mut impl Write) -> io::Result<()> {
++        // Use upper half block (upper half filled, lower half background)
++        // Set foreground to top pixel color, background to bottom pixel color
++
++        for y in (0..buffer.height).step_by(2) {
++            for x in 0..buffer.width {
++                let top_idx = (y * buffer.width + x) as usize * 4;
++
++                let (tr, tg, tb) = if top_idx + 2 < buffer.pixels.len() {
++                    (
++                        buffer.pixels[top_idx],
++                        buffer.pixels[top_idx + 1],
++                        buffer.pixels[top_idx + 2],
++                    )
++                } else {
++                    (0, 0, 0)
++                };
++
++                let (br, bg, bb) = if y + 1 < buffer.height {
++                    let bot_idx = ((y + 1) * buffer.width + x) as usize * 4;
++                    if bot_idx + 2 < buffer.pixels.len() {
++                        (
++                            buffer.pixels[bot_idx],
++                            buffer.pixels[bot_idx + 1],
++                            buffer.pixels[bot_idx + 2],
++                        )
++                    } else {
++                        (0, 0, 0)
++                    }
++                } else {
++                    (0, 0, 0)
++                };
++
++                // ANSI: foreground (top), background (bottom), upper half block
++                write!(
++                    stdout,
++                    "\x1b[38;2;{};{};{};48;2;{};{};{}m\u{2580}",
++                    tr, tg, tb, br, bg, bb
++                )?;
++            }
++            writeln!(stdout, "\x1b[0m")?;
++        }
++
++        Ok(())
++    }
++
++    /// Encode render buffer as PNG bytes.
++    fn encode_png(&self, buffer: &RenderBuffer) -> io::Result<Vec<u8>> {
++        use image::{ImageBuffer, ImageEncoder, Rgba};
++
++        let img: ImageBuffer<Rgba<u8>, _> =
++            ImageBuffer::from_raw(buffer.width, buffer.height, buffer.pixels.clone()).ok_or_else(
++                || io::Error::new(io::ErrorKind::InvalidData, "buffer size mismatch"),
++            )?;
++
++        let mut png_bytes = Vec::new();
++        let encoder = image::codecs::png::PngEncoder::new(&mut png_bytes);
++
++        encoder
++            .write_image(
++                img.as_raw(),
++                buffer.width,
++                buffer.height,
++                image::ExtendedColorType::Rgba8,
++            )
++            .map_err(io::Error::other)?;
++
++        Ok(png_bytes)
++    }
++
++    /// Render buffer to a file as PNG.
++    pub fn save_png(&self, buffer: &RenderBuffer, path: &std::path::Path) -> io::Result<()> {
++        let png_data = self.encode_png(buffer)?;
++        std::fs::write(path, png_data)
++    }
++}
++
++/// Convert render buffer to a string for the given protocol.
++///
++/// Returns None for protocols that require direct terminal output (Kitty, iTerm2).
++pub fn buffer_to_string(buffer: &RenderBuffer, protocol: GraphicsProtocol) -> Option<String> {
++    match protocol {
++        GraphicsProtocol::Kitty | GraphicsProtocol::ITerm2 => {
++            // These require escape sequences written directly
++            None
++        }
++        GraphicsProtocol::Sixel => {
++            let mut encoder = sixel::SixelEncoder::new(buffer.width, buffer.height);
++            Some(encoder.encode(&buffer.pixels))
++        }
++        GraphicsProtocol::HalfBlock => Some(buffer_to_halfblock(buffer)),
++        GraphicsProtocol::Braille => {
++            let (_, _, s) = buffer_to_braille(buffer);
++            Some(s)
++        }
++    }
++}
++
++/// Convert render buffer to half-block string.
++fn buffer_to_halfblock(buffer: &RenderBuffer) -> String {
++    let mut result = String::new();
++
++    for y in (0..buffer.height).step_by(2) {
++        for x in 0..buffer.width {
++            let top_idx = (y * buffer.width + x) as usize * 4;
++
++            let (tr, tg, tb) = if top_idx + 2 < buffer.pixels.len() {
++                (
++                    buffer.pixels[top_idx],
++                    buffer.pixels[top_idx + 1],
++                    buffer.pixels[top_idx + 2],
++                )
++            } else {
++                (0, 0, 0)
++            };
++
++            let (br, bg, bb) = if y + 1 < buffer.height {
++                let bot_idx = ((y + 1) * buffer.width + x) as usize * 4;
++                if bot_idx + 2 < buffer.pixels.len() {
++                    (
++                        buffer.pixels[bot_idx],
++                        buffer.pixels[bot_idx + 1],
++                        buffer.pixels[bot_idx + 2],
++                    )
++                } else {
++                    (0, 0, 0)
++                }
++            } else {
++                (0, 0, 0)
++            };
++
++            result.push_str(&format!(
++                "\x1b[38;2;{};{};{};48;2;{};{};{}m\u{2580}",
++                tr, tg, tb, br, bg, bb
++            ));
++        }
++        result.push_str("\x1b[0m\n");
++    }
++
++    result
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn test_graphics_output_creation() {
++        let output = GraphicsOutput::new();
++        // Just verify it doesn't panic
++        assert!(output.image_id > 0);
++    }
++
++    #[test]
++    fn test_halfblock_conversion() {
++        let mut buffer = RenderBuffer::new(4, 4);
++        buffer.clear(100, 100, 100);
++        let result = buffer_to_halfblock(&buffer);
++        assert!(!result.is_empty());
++        assert!(result.contains('\u{2580}')); // Upper half block
++    }
++
++    #[test]
++    fn test_buffer_to_string_braille() {
++        let mut buffer = RenderBuffer::new(4, 8);
++        buffer.clear(200, 200, 200);
++        let result = buffer_to_string(&buffer, GraphicsProtocol::Braille);
++        assert!(result.is_some());
++    }
++}
+diff --git a/vendor/termview/src/protocols/kitty.rs b/vendor/termview/src/protocols/kitty.rs
+new file mode 100644
+index 0000000..4b559c7
+--- /dev/null
++++ b/vendor/termview/src/protocols/kitty.rs
+@@ -0,0 +1,164 @@
++//! Kitty graphics protocol implementation.
++//!
++//! The Kitty terminal graphics protocol allows for high-quality image display
++//! with true color support, partial updates, and Unicode placeholders.
++//!
++//! See: <https://sw.kovidgoyal.net/kitty/graphics-protocol/>
++
++use base64::{engine::general_purpose::STANDARD, Engine};
++use std::io::{self, Write};
++
++use crate::RenderBuffer;
++
++/// Kitty graphics image wrapper.
++pub struct KittyImage {
++    /// Unique image ID for the terminal
++    pub id: u32,
++    /// Image width in pixels
++    pub width: u32,
++    /// Image height in pixels
++    pub height: u32,
++    /// RGBA pixel data
++    pub data: Vec<u8>,
++}
++
++impl KittyImage {
++    /// Create a new KittyImage from dimensions and RGBA pixel data.
++    pub fn new(id: u32, width: u32, height: u32, data: Vec<u8>) -> Self {
++        Self {
++            id,
++            width,
++            height,
++            data,
++        }
++    }
++
++    /// Encode and display image at cursor position.
++    ///
++    /// Transmits the image data to the terminal using the Kitty graphics protocol.
++    /// When `in_tmux` is true, wraps each escape sequence in DCS passthrough
++    /// (requires `set -g allow-passthrough on` in tmux.conf).
++    pub fn display(&self, stdout: &mut impl Write, in_tmux: bool) -> io::Result<()> {
++        // Kitty protocol: ESC_G<payload>ESC\
++        // a=T (transmit), f=32 (RGBA), s=width, v=height, i=id
++
++        let b64 = STANDARD.encode(&self.data);
++        let chunk_size = 4096;
++
++        let chunks: Vec<&[u8]> = b64.as_bytes().chunks(chunk_size).collect();
++
++        for (i, chunk) in chunks.iter().enumerate() {
++            let more = if i < chunks.len() - 1 { "m=1" } else { "m=0" };
++            let chunk_str = std::str::from_utf8(chunk)
++                .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
++
++            let seq = if i == 0 {
++                // First chunk: include all parameters
++                format!(
++                    "\x1b_Ga=T,f=32,s={},v={},i={},{};{}\x1b\\",
++                    self.width, self.height, self.id, more, chunk_str
++                )
++            } else {
++                // Continuation chunks
++                format!("\x1b_G{};{}\x1b\\", more, chunk_str)
++            };
++
++            if in_tmux {
++                write!(stdout, "{}", tmux_wrap(&seq))?;
++            } else {
++                write!(stdout, "{}", seq)?;
++            }
++        }
++
++        stdout.flush()
++    }
++
++    /// Display image at specific cell position using Unicode placeholders.
++    ///
++    /// This allows the image to scroll with text content.
++    #[allow(dead_code)]
++    pub fn display_at(
++        &self,
++        stdout: &mut impl Write,
++        _col: u16,
++        _row: u16,
++        cols: u16,
++        rows: u16,
++        in_tmux: bool,
++    ) -> io::Result<()> {
++        // First transmit the image data
++        self.display(stdout, in_tmux)?;
++
++        // Then place it using Unicode placeholders
++        write!(
++            stdout,
++            "\x1b_Ga=p,i={},p=1,q=2,c={},r={}\x1b\\",
++            self.id, cols, rows
++        )?;
++
++        stdout.flush()
++    }
++
++    /// Delete image from terminal memory.
++    #[allow(dead_code)]
++    pub fn delete(&self, stdout: &mut impl Write) -> io::Result<()> {
++        write!(stdout, "\x1b_Ga=d,d=i,i={}\x1b\\", self.id)?;
++        stdout.flush()
++    }
++}
++
++/// Wrap an escape sequence in tmux DCS passthrough.
++///
++/// Doubles all ESC bytes inside the payload and wraps with `\x1bPtmux;...\x1b\\`.
++/// Requires `set -g allow-passthrough on` in tmux.conf.
++fn tmux_wrap(seq: &str) -> String {
++    let mut out = String::with_capacity(seq.len() + 16);
++    out.push_str("\x1bPtmux;");
++    for ch in seq.chars() {
++        if ch == '\x1b' {
++            out.push_str("\x1b\x1b");
++        } else {
++            out.push(ch);
++        }
++    }
++    out.push_str("\x1b\\");
++    out
++}
++
++/// Create KittyImage from RenderBuffer.
++pub fn render_buffer_to_kitty(buffer: &RenderBuffer, id: u32) -> KittyImage {
++    KittyImage {
++        id,
++        width: buffer.width,
++        height: buffer.height,
++        data: buffer.pixels.clone(),
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn test_kitty_image_creation() {
++        let data = vec![255u8; 4 * 10 * 10]; // 10x10 white image
++        let img = KittyImage::new(1, 10, 10, data);
++        assert_eq!(img.width, 10);
++        assert_eq!(img.height, 10);
++        assert_eq!(img.data.len(), 400);
++    }
++
++    #[test]
++    fn test_display_to_buffer() {
++        let data = vec![255u8; 4 * 2 * 2]; // 2x2 image
++        let img = KittyImage::new(1, 2, 2, data);
++
++        let mut output = Vec::new();
++        img.display(&mut output, false).unwrap();
++
++        // Check that it starts with the Kitty escape sequence
++        assert!(output.starts_with(b"\x1b_G"));
++        // Check that it ends with the terminator
++        assert!(output.ends_with(b"\x1b\\"));
++    }
++}
+diff --git a/vendor/termview/src/protocols/mod.rs b/vendor/termview/src/protocols/mod.rs
+new file mode 100644
+index 0000000..53396ad
+--- /dev/null
++++ b/vendor/termview/src/protocols/mod.rs
+@@ -0,0 +1,6 @@
++//! Terminal graphics protocol implementations.
++
++#![allow(dead_code)]
++
++pub mod kitty;
++pub mod sixel;
+diff --git a/vendor/termview/src/protocols/sixel.rs b/vendor/termview/src/protocols/sixel.rs
+new file mode 100644
+index 0000000..a56d220
+--- /dev/null
++++ b/vendor/termview/src/protocols/sixel.rs
+@@ -0,0 +1,225 @@
++//! Sixel graphics protocol implementation.
++//!
++//! Sixel is a bitmap graphics format for terminals, originally from DEC VT series.
++//! It's widely supported by terminal emulators like xterm, mlterm, foot, and others.
++//!
++//! Format: Each Sixel character represents 6 vertical pixels (hence "sixel").
++
++use std::collections::HashMap;
++
++/// Sixel image encoder.
++pub struct SixelEncoder {
++    width: u32,
++    height: u32,
++    palette: Vec<[u8; 3]>,
++}
++
++impl SixelEncoder {
++    /// Create a new Sixel encoder for the given dimensions.
++    pub fn new(width: u32, height: u32) -> Self {
++        Self {
++            width,
++            height,
++            palette: Vec::new(),
++        }
++    }
++
++    /// Encode RGBA buffer to Sixel format.
++    ///
++    /// Returns a string containing the complete Sixel escape sequence.
++    pub fn encode(&mut self, pixels: &[u8]) -> String {
++        // Sixel format:
++        // ESC P q <data> ESC \
++        // where q = aspect ratio (0;0;0 = 1:1)
++        // Data is rows of 6 pixels encoded as characters 63-126
++
++        // Build color palette (quantize to 64 colors)
++        let indexed = self.quantize_colors(pixels);
++
++        let mut output = String::new();
++
++        // Start Sixel sequence with 1:1 aspect ratio
++        output.push_str("\x1bPq");
++
++        // Define palette
++        for (i, color) in self.palette.iter().enumerate() {
++            // #N;2;R;G;B (RGB as 0-100 percentages)
++            output.push_str(&format!(
++                "#{};2;{};{};{}",
++                i,
++                (color[0] as u32 * 100) / 255,
++                (color[1] as u32 * 100) / 255,
++                (color[2] as u32 * 100) / 255,
++            ));
++        }
++
++        // Encode pixel data in 6-row bands
++        for band_y in (0..self.height).step_by(6) {
++            for color_idx in 0..self.palette.len() {
++                let mut run_length = 0u32;
++                let mut last_sixel = 0u8;
++                let mut has_content = false;
++
++                // Start this color
++                output.push_str(&format!("#{}", color_idx));
++
++                for x in 0..self.width {
++                    let mut sixel = 0u8;
++                    for dy in 0..6 {
++                        let y = band_y + dy;
++                        if y < self.height {
++                            let idx = (y * self.width + x) as usize;
++                            if idx < indexed.len() && indexed[idx] == color_idx as u8 {
++                                sixel |= 1 << dy;
++                                has_content = true;
++                            }
++                        }
++                    }
++
++                    if sixel == last_sixel && run_length < 255 {
++                        run_length += 1;
++                    } else {
++                        if run_length > 0 {
++                            self.emit_sixel(&mut output, last_sixel, run_length);
++                        }
++                        last_sixel = sixel;
++                        run_length = 1;
++                    }
++                }
++
++                if run_length > 0 {
++                    self.emit_sixel(&mut output, last_sixel, run_length);
++                }
++
++                // Every colour pass advances the sixel cursor across the
++                // row, whether or not it set a pixel, so the carriage return
++                // must be unconditional: skipping it for an empty colour
++                // shifts every later colour of the band off the image.
++                let _ = has_content;
++                output.push('$'); // Carriage return (same line)
++            }
++            output.push('-'); // Line feed (next band)
++        }
++
++        // End Sixel sequence
++        output.push_str("\x1b\\");
++
++        output
++    }
++
++    fn emit_sixel(&self, output: &mut String, sixel: u8, count: u32) {
++        let ch = (sixel + 63) as char;
++        if count > 3 {
++            // Use run-length encoding
++            output.push_str(&format!("!{}{}", count, ch));
++        } else {
++            for _ in 0..count {
++                output.push(ch);
++            }
++        }
++    }
++
++    fn quantize_colors(&mut self, pixels: &[u8]) -> Vec<u8> {
++        // Simple median-cut quantization to 64 colors
++        // Returns indexed pixel array
++
++        // Count unique colors
++        let mut color_counts: HashMap<[u8; 3], u32> = HashMap::new();
++        for chunk in pixels.chunks(4) {
++            if chunk.len() >= 4 && chunk[3] > 128 {
++                // Skip transparent
++                let color = [chunk[0], chunk[1], chunk[2]];
++                *color_counts.entry(color).or_insert(0) += 1;
++            }
++        }
++
++        // Take the most frequent colours; TERMVIEW_SIXEL_COLORS raises the
++        // 64 default up to 256 on terminals with that many registers, so a
++        // small part in a rare colour is not merged into a neighbour.
++        let limit = std::env::var("TERMVIEW_SIXEL_COLORS")
++            .ok()
++            .and_then(|v| v.trim().parse::<usize>().ok())
++            .map(|n| n.clamp(2, 256))
++            .unwrap_or(64);
++        let mut colors: Vec<_> = color_counts.into_iter().collect();
++        colors.sort_by_key(|c| std::cmp::Reverse(c.1));
++        colors.truncate(limit);
++
++        self.palette = colors.iter().map(|(c, _)| *c).collect();
++        if self.palette.is_empty() {
++            self.palette.push([0, 0, 0]); // Ensure at least one color
++        }
++
++        // Map pixels to palette indices
++        let mut indexed = Vec::with_capacity((self.width * self.height) as usize);
++        for chunk in pixels.chunks(4) {
++            if chunk.len() >= 3 {
++                let color = [chunk[0], chunk[1], chunk[2]];
++                let idx = self.find_nearest_color(&color);
++                indexed.push(idx);
++            } else {
++                indexed.push(0);
++            }
++        }
++
++        indexed
++    }
++
++    fn find_nearest_color(&self, color: &[u8; 3]) -> u8 {
++        let mut best_idx = 0;
++        let mut best_dist = u32::MAX;
++
++        for (i, palette_color) in self.palette.iter().enumerate() {
++            let dr = (color[0] as i32 - palette_color[0] as i32).unsigned_abs();
++            let dg = (color[1] as i32 - palette_color[1] as i32).unsigned_abs();
++            let db = (color[2] as i32 - palette_color[2] as i32).unsigned_abs();
++            let dist = dr * dr + dg * dg + db * db;
++
++            if dist < best_dist {
++                best_dist = dist;
++                best_idx = i;
++            }
++        }
++
++        best_idx as u8
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn test_sixel_encoder_creation() {
++        let encoder = SixelEncoder::new(100, 100);
++        assert_eq!(encoder.width, 100);
++        assert_eq!(encoder.height, 100);
++    }
++
++    #[test]
++    fn test_sixel_encode_simple() {
++        let mut encoder = SixelEncoder::new(2, 6);
++        // Create a 2x6 red image (RGBA)
++        let pixels = vec![255, 0, 0, 255].repeat(12);
++        let result = encoder.encode(&pixels);
++
++        // Should start with ESC P q
++        assert!(result.starts_with("\x1bPq"));
++        // Should end with ESC \
++        assert!(result.ends_with("\x1b\\"));
++    }
++
++    #[test]
++    fn test_color_quantization() {
++        let mut encoder = SixelEncoder::new(2, 2);
++        let pixels = vec![
++            255, 0, 0, 255, // Red
++            0, 255, 0, 255, // Green
++            0, 0, 255, 255, // Blue
++            255, 255, 0, 255, // Yellow
++        ];
++        let indexed = encoder.quantize_colors(&pixels);
++        assert_eq!(indexed.len(), 4);
++        assert_eq!(encoder.palette.len(), 4);
++    }
++}
+diff --git a/vendor/termview/src/rasterize.rs b/vendor/termview/src/rasterize.rs
+new file mode 100644
+index 0000000..ad48272
+--- /dev/null
++++ b/vendor/termview/src/rasterize.rs
+@@ -0,0 +1,842 @@
++//! Software 3D rasterizer.
++//!
++//! Renders triangle meshes to a pixel buffer with depth testing and flat shading.
++
++use std::f32::consts::PI;
++
++use crate::buffer::RenderBuffer;
++
++/// 3D vector.
++#[derive(Debug, Clone, Copy)]
++pub struct Vec3 {
++    pub x: f32,
++    pub y: f32,
++    pub z: f32,
++}
++
++impl Vec3 {
++    pub fn new(x: f32, y: f32, z: f32) -> Self {
++        Self { x, y, z }
++    }
++
++    pub fn dot(self, other: Self) -> f32 {
++        self.x * other.x + self.y * other.y + self.z * other.z
++    }
++
++    pub fn cross(self, other: Self) -> Self {
++        Self {
++            x: self.y * other.z - self.z * other.y,
++            y: self.z * other.x - self.x * other.z,
++            z: self.x * other.y - self.y * other.x,
++        }
++    }
++
++    pub fn normalize(self) -> Self {
++        let len = (self.x * self.x + self.y * self.y + self.z * self.z).sqrt();
++        if len < 1e-10 {
++            Self::new(0.0, 0.0, 1.0)
++        } else {
++            Self::new(self.x / len, self.y / len, self.z / len)
++        }
++    }
++
++    pub fn scale(self, s: f32) -> Self {
++        Self::new(self.x * s, self.y * s, self.z * s)
++    }
++
++    #[allow(clippy::should_implement_trait)]
++    pub fn sub(self, other: Self) -> Self {
++        Self::new(self.x - other.x, self.y - other.y, self.z - other.z)
++    }
++}
++
++/// A triangle with vertex positions and color.
++#[derive(Debug, Clone)]
++pub struct Triangle {
++    pub v0: [f32; 3],
++    pub v1: [f32; 3],
++    pub v2: [f32; 3],
++    pub color: [u8; 3],
++    /// Object pick ID (0 = background, >0 = object).
++    pub pick_id: u32,
++}
++
++/// Which world axis points "up".
++///
++/// The camera orbit, the ground grid plane and the key light are all
++/// derived from this, so a scene authored Z-up (the CAD convention:
++/// X right, Y forward, Z up) renders standing rather than lying on its
++/// side. [`UpAxis::Z`] is the default.
++#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
++pub enum UpAxis {
++    /// +Z is up; the ground plane is XY (z = 0). Kernel/CAD convention.
++    #[default]
++    Z,
++    /// +Y is up; the ground plane is XZ (y = 0). OpenGL convention.
++    Y,
++}
++
++impl UpAxis {
++    /// Unit vector along this up axis.
++    pub fn vector(self) -> Vec3 {
++        match self {
++            UpAxis::Z => Vec3::new(0.0, 0.0, 1.0),
++            UpAxis::Y => Vec3::new(0.0, 1.0, 0.0),
++        }
++    }
++
++    /// Build a world point from ground-plane coordinates `(u, v)` and a
++    /// height along the up axis.
++    fn point(self, u: f32, v: f32, height: f32) -> Vec3 {
++        match self {
++            UpAxis::Z => Vec3::new(u, v, height),
++            UpAxis::Y => Vec3::new(u, height, v),
++        }
++    }
++}
++
++/// Camera for 3D viewing.
++#[derive(Debug, Clone)]
++pub struct Camera {
++    /// Camera position.
++    pub position: Vec3,
++    /// Look-at target.
++    pub target: Vec3,
++    /// Up vector.
++    pub up: Vec3,
++    /// Field of view in degrees.
++    pub fov: f32,
++    /// Distance from target (for orbit controls).
++    pub distance: f32,
++    /// Horizontal angle in degrees.
++    pub azimuth: f32,
++    /// Vertical angle in degrees.
++    pub elevation: f32,
++    /// Which world axis is "up" (default [`UpAxis::Z`]).
++    pub up_axis: UpAxis,
++}
++
++impl Default for Camera {
++    fn default() -> Self {
++        Self::with_up_axis(UpAxis::default())
++    }
++}
++
++impl Camera {
++    /// Default orbit camera for the given up axis.
++    pub fn with_up_axis(up_axis: UpAxis) -> Self {
++        let mut camera = Self {
++            position: Vec3::new(0.0, 0.0, 0.0),
++            target: Vec3::new(0.0, 0.0, 0.0),
++            up: up_axis.vector(),
++            fov: 60.0,
++            distance: 100.0,
++            azimuth: 45.0,
++            elevation: 30.0,
++            up_axis,
++        };
++        camera.update_position();
++        camera
++    }
++
++    /// Switch the up axis, keeping the orbit angles and re-deriving the
++    /// eye position and up vector.
++    pub fn set_up_axis(&mut self, up_axis: UpAxis) {
++        self.up_axis = up_axis;
++        self.up = up_axis.vector();
++        self.update_position();
++    }
++
++    /// Rotate the camera horizontally (orbit around target).
++    pub fn rotate_horizontal(&mut self, degrees: f32) {
++        self.azimuth += degrees;
++        self.update_position();
++    }
++
++    /// Rotate the camera vertically (orbit around target).
++    pub fn rotate_vertical(&mut self, degrees: f32) {
++        self.elevation = (self.elevation + degrees).clamp(-89.0, 89.0);
++        self.update_position();
++    }
++
++    /// Zoom in/out.
++    pub fn zoom(&mut self, factor: f32) {
++        self.distance = (self.distance * factor).clamp(10.0, 1000.0);
++        self.update_position();
++    }
++
++    /// Set camera orbit parameters directly.
++    pub fn set_orbit(&mut self, azimuth: f32, elevation: f32, distance: f32, target: Vec3) {
++        self.azimuth = azimuth;
++        self.elevation = elevation.clamp(-89.0, 89.0);
++        self.distance = distance.max(1.0);
++        self.target = target;
++        self.update_position();
++    }
++
++    /// Adjust distance so a 20-unit object fills ~40% of viewport height.
++    #[allow(dead_code)]
++    ///
++    /// Perspective projection is resolution-independent: the apparent angular size
++    /// depends only on FOV and distance, not pixel count.
++    pub fn zoom_to_fit(&mut self, _viewport_width: u32, _viewport_height: u32) {
++        // object_size / (2 * distance * tan(fov/2)) = fraction_of_screen
++        // distance = object_size / (2 * fraction * tan(fov/2))
++        let object_size = 20.0f32;
++        let fraction = 0.4;
++        let half_fov_rad = (self.fov / 2.0).to_radians();
++        let distance = object_size / (2.0 * fraction * half_fov_rad.tan());
++        self.distance = distance.clamp(10.0, 1000.0);
++        self.update_position();
++    }
++
++    /// Create a bitwise snapshot for cheap change detection.
++    pub fn snapshot(&self) -> CameraSnapshot {
++        CameraSnapshot {
++            azimuth: self.azimuth.to_bits(),
++            elevation: self.elevation.to_bits(),
++            distance: self.distance.to_bits(),
++            target: [
++                self.target.x.to_bits(),
++                self.target.y.to_bits(),
++                self.target.z.to_bits(),
++            ],
++        }
++    }
++
++    pub fn update_position(&mut self) {
++        let az_rad = self.azimuth.to_radians();
++        let el_rad = self.elevation.to_radians();
++        let horiz = self.distance * el_rad.cos();
++        let height = self.distance * el_rad.sin();
++
++        // Z-up: azimuth is CCW from +X in the XY plane (kernel convention).
++        // Y-up: azimuth 0 puts the eye on +Z, matching the old behavior.
++        let offset = match self.up_axis {
++            UpAxis::Z => Vec3::new(horiz * az_rad.cos(), horiz * az_rad.sin(), height),
++            UpAxis::Y => Vec3::new(horiz * az_rad.sin(), height, horiz * az_rad.cos()),
++        };
++
++        self.up = self.up_axis.vector();
++        self.position = Vec3::new(
++            self.target.x + offset.x,
++            self.target.y + offset.y,
++            self.target.z + offset.z,
++        );
++    }
++}
++
++/// Bitwise camera state for cheap equality comparison.
++#[derive(Clone, PartialEq, Eq)]
++pub struct CameraSnapshot {
++    azimuth: u32,
++    elevation: u32,
++    distance: u32,
++    target: [u32; 3],
++}
++
++/// 4x4 matrix for transformations.
++struct Mat4 {
++    data: [f32; 16],
++}
++
++impl Mat4 {
++    fn look_at(eye: Vec3, target: Vec3, up: Vec3) -> Self {
++        let z = eye.sub(target).normalize();
++        let x = up.cross(z).normalize();
++        let y = z.cross(x);
++
++        Self {
++            data: [
++                x.x,
++                y.x,
++                z.x,
++                0.0,
++                x.y,
++                y.y,
++                z.y,
++                0.0,
++                x.z,
++                y.z,
++                z.z,
++                0.0,
++                -x.dot(eye),
++                -y.dot(eye),
++                -z.dot(eye),
++                1.0,
++            ],
++        }
++    }
++
++    fn perspective(fov: f32, aspect: f32, near: f32, far: f32) -> Self {
++        let f = 1.0 / (fov / 2.0).tan();
++        let nf = 1.0 / (near - far);
++
++        Self {
++            data: [
++                f / aspect,
++                0.0,
++                0.0,
++                0.0,
++                0.0,
++                f,
++                0.0,
++                0.0,
++                0.0,
++                0.0,
++                (far + near) * nf,
++                -1.0,
++                0.0,
++                0.0,
++                2.0 * far * near * nf,
++                0.0,
++            ],
++        }
++    }
++
++    fn multiply(&self, other: &Mat4) -> Mat4 {
++        let mut result = [0.0f32; 16];
++        for i in 0..4 {
++            for j in 0..4 {
++                for k in 0..4 {
++                    result[i * 4 + j] += self.data[i * 4 + k] * other.data[k * 4 + j];
++                }
++            }
++        }
++        Mat4 { data: result }
++    }
++
++    fn transform_point(&self, p: Vec3) -> (f32, f32, f32, f32) {
++        let w = self.data[3] * p.x + self.data[7] * p.y + self.data[11] * p.z + self.data[15];
++        let x = (self.data[0] * p.x + self.data[4] * p.y + self.data[8] * p.z + self.data[12]) / w;
++        let y = (self.data[1] * p.x + self.data[5] * p.y + self.data[9] * p.z + self.data[13]) / w;
++        let z = (self.data[2] * p.x + self.data[6] * p.y + self.data[10] * p.z + self.data[14]) / w;
++        (x, y, z, w)
++    }
++}
++
++fn edge_function(a: (f32, f32), b: (f32, f32), c: (f32, f32)) -> f32 {
++    (c.0 - a.0) * (b.1 - a.1) - (c.1 - a.1) * (b.0 - a.0)
++}
++
++/// Render triangles to the buffer.
++pub fn render_scene(buffer: &mut RenderBuffer, triangles: &[Triangle], camera: &Camera) {
++    buffer.clear(30, 30, 35);
++
++    let aspect = buffer.width as f32 / buffer.height as f32;
++    let view = Mat4::look_at(camera.position, camera.target, camera.up);
++    let proj = Mat4::perspective(camera.fov * PI / 180.0, aspect, 0.1, 1000.0);
++    let mvp = view.multiply(&proj);
++
++    // Ground grid first (behind objects)
++    render_ground_grid(buffer, camera, &mvp);
++
++    if triangles.is_empty() {
++        return;
++    }
++
++    // Light direction (from top-right-front), expressed in the scene's frame.
++    let light_dir = camera.up_axis.point(0.5, 0.3, 0.8).normalize();
++    let headlight_dir = camera.position.sub(camera.target).normalize();
++
++    for tri in triangles {
++        let v0 = Vec3::new(tri.v0[0], tri.v0[1], tri.v0[2]);
++        let v1 = Vec3::new(tri.v1[0], tri.v1[1], tri.v1[2]);
++        let v2 = Vec3::new(tri.v2[0], tri.v2[1], tri.v2[2]);
++
++        let (p0x, p0y, p0z, p0w) = mvp.transform_point(v0);
++        let (p1x, p1y, p1z, p1w) = mvp.transform_point(v1);
++        let (p2x, p2y, p2z, p2w) = mvp.transform_point(v2);
++
++        // Clip triangles behind camera
++        if p0w < 0.1 || p1w < 0.1 || p2w < 0.1 {
++            continue;
++        }
++
++        // Convert to screen coordinates
++        let w = buffer.width as f32;
++        let h = buffer.height as f32;
++        let s0 = ((p0x + 1.0) * 0.5 * w, (1.0 - p0y) * 0.5 * h, p0z);
++        let s1 = ((p1x + 1.0) * 0.5 * w, (1.0 - p1y) * 0.5 * h, p1z);
++        let s2 = ((p2x + 1.0) * 0.5 * w, (1.0 - p2y) * 0.5 * h, p2z);
++
++        // Compute face normal for lighting
++        let edge1 = v1.sub(v0);
++        let edge2 = v2.sub(v0);
++        let normal = edge1.cross(edge2).normalize();
++
++        // Screen area for winding check
++        let screen_area = edge_function((s0.0, s0.1), (s1.0, s1.1), (s2.0, s2.1));
++        if screen_area.abs() < 0.001 {
++            continue;
++        }
++
++        // Two-sided lighting
++        let view_dir = camera.position.sub(v0).normalize();
++        let ndotv = normal.dot(view_dir);
++        let shading_normal = if ndotv < 0.0 {
++            normal.scale(-1.0)
++        } else {
++            normal
++        };
++        // Key light from above plus a weaker headlight from the camera, so
++        // faces the key light cannot reach (undersides, pocket ceilings)
++        // still shade by orientation instead of collapsing to ambient.
++        let key = shading_normal.dot(light_dir).max(0.0);
++        // The headlight direction is per frame, not per triangle, so every
++        // triangle of one planar face gets the same shade whatever its
++        // first vertex happens to be.
++        let headlight = 0.6 * shading_normal.dot(headlight_dir).max(0.0);
++        let ndotl = key.max(headlight);
++        let ambient = 0.3;
++        let diffuse = 0.7;
++        let intensity = ambient + diffuse * ndotl;
++
++        let lit_r = ((tri.color[0] as f32) * intensity).min(255.0) as u8;
++        let lit_g = ((tri.color[1] as f32) * intensity).min(255.0) as u8;
++        let lit_b = ((tri.color[2] as f32) * intensity).min(255.0) as u8;
++
++        // Bounding box
++        let min_x = s0.0.min(s1.0).min(s2.0).max(0.0) as u32;
++        let max_x = s0.0.max(s1.0).max(s2.0).min(w - 1.0) as u32;
++        let min_y = s0.1.min(s1.1).min(s2.1).max(0.0) as u32;
++        let max_y = s0.1.max(s1.1).max(s2.1).min(h - 1.0) as u32;
++
++        // Rasterize
++        for y in min_y..=max_y {
++            for x in min_x..=max_x {
++                let p = (x as f32 + 0.5, y as f32 + 0.5);
++
++                let w0 = edge_function((s1.0, s1.1), (s2.0, s2.1), p);
++                let w1 = edge_function((s2.0, s2.1), (s0.0, s0.1), p);
++                let w2 = edge_function((s0.0, s0.1), (s1.0, s1.1), p);
++
++                // Check if point is inside triangle (handle both windings)
++                let inside =
++                    (w0 >= 0.0 && w1 >= 0.0 && w2 >= 0.0) || (w0 <= 0.0 && w1 <= 0.0 && w2 <= 0.0);
++
++                if inside {
++                    // Interpolate depth
++                    let z = (w0 * s0.2 + w1 * s1.2 + w2 * s2.2) / screen_area;
++                    buffer.set_pixel_with_normal(
++                        x, y, z, [lit_r, lit_g, lit_b], tri.pick_id,
++                        [shading_normal.x, shading_normal.y, shading_normal.z],
++                    );
++                }
++            }
++        }
++    }
++
++    // Crease and silhouette edges, as a CAD viewer draws them.  The depth
++    // step is in NDC units: with the 0.1 near plane a 1 mm step at 100 mm
++    // is about 2e-5.
++    buffer.draw_edges(2.0e-5, 0.85);
++
++    // Axis indicator (bottom-left corner, rendered last so it's on top)
++    render_axis_indicator(buffer, camera, 4, buffer.height.saturating_sub(34), 30);
++}
++
++/// Render a ground plane grid (XY for Z-up, XZ for Y-up) with adaptive spacing.
++fn render_ground_grid(buffer: &mut RenderBuffer, camera: &Camera, mvp: &Mat4) {
++    let dist = camera.distance;
++    let w = buffer.width as f32;
++    let h = buffer.height as f32;
++
++    // Pixels per world unit at the target distance
++    let pixels_per_unit = h / (2.0 * dist * (camera.fov * PI / 360.0).tan());
++
++    // Base spacing from camera distance
++    let base_spacing = if dist < 50.0 {
++        5.0f32
++    } else if dist < 200.0 {
++        10.0
++    } else if dist < 500.0 {
++        50.0
++    } else {
++        100.0
++    };
++
++    // Ensure grid lines are at least 10 pixels apart on screen to avoid visual noise
++    let min_spacing = 10.0 / pixels_per_unit.max(0.001);
++    let spacing = base_spacing.max(min_spacing);
++
++    // Draw the grid a hair below the ground plane so a solid resting on
++    // z = 0 does not z-fight with it (speckled bottom faces and edges).
++    let grid_level = -0.05f32 * spacing / 10.0;
++    let major_every = 5;
++    // Cap line count to avoid excessive rendering at low resolution
++    let half_extent = ((dist * 1.5 / spacing).ceil() as i32).min(15);
++    // Adaptive line width: ensure lines are at least ~1.5px wide on screen
++    let min_world_width = 1.5 / pixels_per_unit.max(0.001);
++    let line_half = (0.15 * spacing).max(min_world_width * 0.5);
++
++    for i in -half_extent..=half_extent {
++        let coord = i as f32 * spacing;
++        let is_major = i % major_every == 0;
++        let color: [u8; 3] = if is_major { [60, 60, 65] } else { [40, 40, 44] };
++
++        // X-aligned line at z=coord: thin quad from (lo, 0, coord-hw) to (hi, 0, coord+hw)
++        let lo = -half_extent as f32 * spacing;
++        let hi = half_extent as f32 * spacing;
++
++        let up = camera.up_axis;
++
++        // Line parallel to the first ground axis (X).
++        rasterize_grid_line(
++            buffer,
++            mvp,
++            w,
++            h,
++            up.point(lo, coord - line_half, grid_level),
++            up.point(hi, coord - line_half, grid_level),
++            up.point(hi, coord + line_half, grid_level),
++            up.point(lo, coord + line_half, grid_level),
++            color,
++        );
++
++        // Line parallel to the second ground axis (Y for Z-up, Z for Y-up).
++        rasterize_grid_line(
++            buffer,
++            mvp,
++            w,
++            h,
++            up.point(coord - line_half, lo, 2.0 * grid_level),
++            up.point(coord + line_half, lo, 2.0 * grid_level),
++            up.point(coord + line_half, hi, 2.0 * grid_level),
++            up.point(coord - line_half, hi, 2.0 * grid_level),
++            color,
++        );
++    }
++}
++
++/// Rasterize a thin grid-line quad (two triangles, no lighting, pick_id=0).
++#[allow(clippy::too_many_arguments)]
++fn rasterize_grid_line(
++    buffer: &mut RenderBuffer,
++    mvp: &Mat4,
++    w: f32,
++    h: f32,
++    v0: Vec3,
++    v1: Vec3,
++    v2: Vec3,
++    v3: Vec3,
++    color: [u8; 3],
++) {
++    let verts = [v0, v1, v2, v3];
++    let tris = [(0, 1, 2), (0, 2, 3)];
++
++    for (a, b, c) in tris {
++        let (p0x, p0y, p0z, p0w) = mvp.transform_point(verts[a]);
++        let (p1x, p1y, p1z, p1w) = mvp.transform_point(verts[b]);
++        let (p2x, p2y, p2z, p2w) = mvp.transform_point(verts[c]);
++
++        if p0w < 0.1 || p1w < 0.1 || p2w < 0.1 {
++            continue;
++        }
++
++        let s0 = ((p0x + 1.0) * 0.5 * w, (1.0 - p0y) * 0.5 * h, p0z);
++        let s1 = ((p1x + 1.0) * 0.5 * w, (1.0 - p1y) * 0.5 * h, p1z);
++        let s2 = ((p2x + 1.0) * 0.5 * w, (1.0 - p2y) * 0.5 * h, p2z);
++
++        let screen_area = edge_function((s0.0, s0.1), (s1.0, s1.1), (s2.0, s2.1));
++        if screen_area.abs() < 0.001 {
++            continue;
++        }
++
++        let min_x = s0.0.min(s1.0).min(s2.0).max(0.0) as u32;
++        let max_x = s0.0.max(s1.0).max(s2.0).min(w - 1.0) as u32;
++        let min_y = s0.1.min(s1.1).min(s2.1).max(0.0) as u32;
++        let max_y = s0.1.max(s1.1).max(s2.1).min(h - 1.0) as u32;
++
++        for y in min_y..=max_y {
++            for x in min_x..=max_x {
++                let p = (x as f32 + 0.5, y as f32 + 0.5);
++                let w0 = edge_function((s1.0, s1.1), (s2.0, s2.1), p);
++                let w1 = edge_function((s2.0, s2.1), (s0.0, s0.1), p);
++                let w2 = edge_function((s0.0, s0.1), (s1.0, s1.1), p);
++
++                let inside =
++                    (w0 >= 0.0 && w1 >= 0.0 && w2 >= 0.0) || (w0 <= 0.0 && w1 <= 0.0 && w2 <= 0.0);
++
++                if inside {
++                    // The grid is a background layer: it never writes depth,
++                    // so solids always draw over it, also when the camera
++                    // looks up from below the ground plane.
++                    let _ = (s0.2, s1.2, s2.2, screen_area);
++                    buffer.set_pixel_with_id(x, y, f32::MAX, color, 0);
++                }
++            }
++        }
++    }
++}
++
++/// Render an axis orientation indicator (X=red, Y=green, Z=blue) in a sub-region.
++fn render_axis_indicator(
++    buffer: &mut RenderBuffer,
++    camera: &Camera,
++    corner_x: u32,
++    corner_y: u32,
++    size: u32,
++) {
++    if size < 8 || corner_x + size > buffer.width || corner_y + size > buffer.height {
++        return;
++    }
++
++    // Use the same view rotation as the main camera, but fixed orthographic
++    let view_rot = Mat4::look_at(
++        camera.position.sub(camera.target).normalize(),
++        Vec3::new(0.0, 0.0, 0.0),
++        camera.up,
++    );
++
++    let axes: [([f32; 3], [u8; 3], char); 3] = [
++        ([1.0, 0.0, 0.0], [220, 60, 60], 'X'),  // X = red
++        ([0.0, 1.0, 0.0], [60, 200, 60], 'Y'),  // Y = green
++        ([0.0, 0.0, 1.0], [60, 100, 220], 'Z'), // Z = blue
++    ];
++
++    let center_x = corner_x + size / 2;
++    let center_y = corner_y + size / 2;
++    let axis_len = (size as f32) * 0.38;
++
++    // Sort axes back-to-front for correct overlap
++    let mut sorted_axes: Vec<(usize, f32)> = (0..3)
++        .map(|i| {
++            let a = axes[i].0;
++            let v = Vec3::new(a[0], a[1], a[2]);
++            let (_, _, z, _) = view_rot.transform_point(v);
++            (i, z)
++        })
++        .collect();
++    sorted_axes.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
++
++    for (idx, _) in sorted_axes {
++        let (dir, color, label) = &axes[idx];
++        let v = Vec3::new(dir[0], dir[1], dir[2]);
++        let (sx, sy, _, _) = view_rot.transform_point(v);
++
++        // Screen endpoint
++        let ex = center_x as f32 + sx * axis_len;
++        let ey = center_y as f32 - sy * axis_len; // Y flipped
++
++        // Draw line from center to endpoint (Bresenham)
++        draw_line(
++            buffer,
++            center_x as i32,
++            center_y as i32,
++            ex as i32,
++            ey as i32,
++            *color,
++        );
++
++        // Draw a small circle/dot at the tip
++        let tip_x = ex as i32;
++        let tip_y = ey as i32;
++        for dy in -1..=1i32 {
++            for dx in -1..=1i32 {
++                let px = (tip_x + dx) as u32;
++                let py = (tip_y + dy) as u32;
++                if px < buffer.width && py < buffer.height {
++                    let idx = (py * buffer.width + px) as usize;
++                    buffer.pixels[idx * 4] = color[0];
++                    buffer.pixels[idx * 4 + 1] = color[1];
++                    buffer.pixels[idx * 4 + 2] = color[2];
++                    buffer.pick_ids[idx] = 0;
++                }
++            }
++        }
++
++        // Draw label 4px past tip
++        let label_x = (ex + sx * 5.0) as i32;
++        let label_y = (ey - sy * 5.0) as i32;
++        draw_tiny_char(buffer, label_x - 2, label_y - 3, *label, *color);
++    }
++}
++
++/// Bresenham line drawing.
++fn draw_line(buffer: &mut RenderBuffer, x0: i32, y0: i32, x1: i32, y1: i32, color: [u8; 3]) {
++    let dx = (x1 - x0).abs();
++    let dy = -(y1 - y0).abs();
++    let sx = if x0 < x1 { 1 } else { -1 };
++    let sy = if y0 < y1 { 1 } else { -1 };
++    let mut err = dx + dy;
++    let mut x = x0;
++    let mut y = y0;
++
++    loop {
++        if x >= 0 && y >= 0 {
++            let px = x as u32;
++            let py = y as u32;
++            if px < buffer.width && py < buffer.height {
++                let idx = (py * buffer.width + px) as usize;
++                buffer.pixels[idx * 4] = color[0];
++                buffer.pixels[idx * 4 + 1] = color[1];
++                buffer.pixels[idx * 4 + 2] = color[2];
++                buffer.depth[idx] = -1.0; // Always on top
++                buffer.pick_ids[idx] = 0;
++            }
++        }
++        if x == x1 && y == y1 {
++            break;
++        }
++        let e2 = 2 * err;
++        if e2 >= dy {
++            err += dy;
++            x += sx;
++        }
++        if e2 <= dx {
++            err += dx;
++            y += sy;
++        }
++    }
++}
++
++/// Minimal 5x7 bitmap font for axis labels (X, Y, Z only).
++fn draw_tiny_char(buffer: &mut RenderBuffer, x: i32, y: i32, ch: char, color: [u8; 3]) {
++    // 5-wide bitmaps, 7 rows each
++    let bitmap: &[u8] = match ch {
++        'X' => &[
++            0b10001, 0b01010, 0b00100, 0b00100, 0b00100, 0b01010, 0b10001,
++        ],
++        'Y' => &[
++            0b10001, 0b01010, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100,
++        ],
++        'Z' => &[
++            0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0b11111,
++        ],
++        _ => return,
++    };
++
++    for (row, &bits) in bitmap.iter().enumerate() {
++        for col in 0..5 {
++            if bits & (1 << (4 - col)) != 0 {
++                let px = x + col;
++                let py = y + row as i32;
++                if px >= 0 && py >= 0 {
++                    let px = px as u32;
++                    let py = py as u32;
++                    if px < buffer.width && py < buffer.height {
++                        let idx = (py * buffer.width + px) as usize;
++                        buffer.pixels[idx * 4] = color[0];
++                        buffer.pixels[idx * 4 + 1] = color[1];
++                        buffer.pixels[idx * 4 + 2] = color[2];
++                        buffer.pick_ids[idx] = 0;
++                    }
++                }
++            }
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn test_vec3_operations() {
++        let a = Vec3::new(1.0, 2.0, 3.0);
++        let b = Vec3::new(4.0, 5.0, 6.0);
++
++        assert!((a.dot(b) - 32.0).abs() < 0.001);
++
++        let cross = a.cross(b);
++        assert!((cross.x - (-3.0)).abs() < 0.001);
++        assert!((cross.y - 6.0).abs() < 0.001);
++        assert!((cross.z - (-3.0)).abs() < 0.001);
++    }
++
++    #[test]
++    fn test_camera_default() {
++        let camera = Camera::default();
++        assert!(camera.distance > 0.0);
++        assert_eq!(camera.fov, 60.0);
++    }
++
++    #[test]
++    fn test_camera_rotation() {
++        let mut camera = Camera::default();
++        let initial_pos = camera.position;
++
++        camera.rotate_horizontal(45.0);
++        assert!((camera.position.x - initial_pos.x).abs() > 0.1);
++    }
++
++    #[test]
++    fn test_camera_zoom() {
++        let mut camera = Camera::default();
++        let initial_dist = camera.distance;
++
++        camera.zoom(0.5);
++        assert!(camera.distance < initial_dist);
++
++        camera.zoom(2.0);
++        assert!((camera.distance - initial_dist).abs() < 0.1);
++    }
++
++    #[test]
++    fn default_camera_is_z_up() {
++        let camera = Camera::default();
++        assert_eq!(camera.up_axis, UpAxis::Z);
++        assert!(camera.position.z > 0.0, "eye should be above the XY ground");
++        assert!(camera.up.z > 0.9, "up vector should point along +Z");
++    }
++
++    /// A Z-up model that is tall in Z must project *upward* on screen —
++    /// the regression that made every kernel part render lying on its side.
++    #[test]
++    fn z_up_height_projects_upward_on_screen() {
++        let camera = Camera::default();
++        let view = Mat4::look_at(camera.position, camera.target, camera.up);
++        let proj = Mat4::perspective(camera.fov * PI / 180.0, 1.0, 0.1, 1000.0);
++        let mvp = view.multiply(&proj);
++
++        let (_, base_y, _, _) = mvp.transform_point(Vec3::new(0.0, 0.0, 0.0));
++        let (_, top_y, _, _) = mvp.transform_point(Vec3::new(0.0, 0.0, 50.0));
++        assert!(
++            top_y > base_y,
++            "+Z should map to screen-up (base={base_y}, top={top_y})"
++        );
++    }
++
++    #[test]
++    fn y_up_opt_in_keeps_the_graphics_frame() {
++        let camera = Camera::with_up_axis(UpAxis::Y);
++        assert!(camera.position.y > 0.0);
++        assert!(camera.up.y > 0.9);
++    }
++
++    #[test]
++    fn test_render_empty_scene() {
++        let mut buffer = RenderBuffer::new(40, 20);
++        let camera = Camera::default();
++        let triangles: Vec<Triangle> = vec![];
++
++        render_scene(&mut buffer, &triangles, &camera);
++
++        // Should have drawn the grid
++        assert!(buffer.pixels.iter().any(|&p| p > 0));
++    }
++
++    #[test]
++    fn test_render_with_triangles() {
++        // Just test that rendering triangles doesn't panic and produces output
++        let mut buffer = RenderBuffer::new(100, 100);
++        let camera = Camera::default();
++
++        // Create triangles that should be visible from the default camera position
++        // Default camera is at ~(61, 50, 75) looking at origin
++        let triangles = vec![Triangle {
++            v0: [-10.0, -10.0, 0.0],
++            v1: [10.0, -10.0, 0.0],
++            v2: [0.0, 10.0, 0.0],
++            color: [180, 180, 190],
++            pick_id: 1,
++        }];
++
++        // This should not panic
++        render_scene(&mut buffer, &triangles, &camera);
++
++        // Buffer should be modified (at least cleared)
++        assert!(buffer.pixels.iter().any(|&p| p > 0));
++    }
++}
+diff --git a/vendor/termview/src/terminal.rs b/vendor/termview/src/terminal.rs
+new file mode 100644
+index 0000000..5de6cb9
+--- /dev/null
++++ b/vendor/termview/src/terminal.rs
+@@ -0,0 +1,249 @@
++//! Terminal graphics capability detection.
++//!
++//! Detects the best available graphics protocol for the current terminal.
++
++#![allow(dead_code)]
++
++use std::env;
++
++/// Detected terminal graphics capability
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum GraphicsProtocol {
++    /// Kitty graphics protocol - best quality, true color, partial updates
++    Kitty,
++    /// Sixel graphics - DEC standard, wide support (xterm, mlterm, foot)
++    Sixel,
++    /// iTerm2 inline images - macOS native
++    ITerm2,
++    /// Unicode half-blocks (upper/lower) with true color
++    HalfBlock,
++    /// Braille characters (2x4 dot patterns) - widest compatibility
++    Braille,
++}
++
++/// Terminal capabilities
++#[derive(Debug, Clone)]
++pub struct TerminalCaps {
++    /// Best available graphics protocol
++    pub protocol: GraphicsProtocol,
++    /// Whether true color (24-bit) is supported
++    pub true_color: bool,
++    /// Terminal width in pixels (if detectable)
++    pub width_px: Option<u32>,
++    /// Terminal height in pixels (if detectable)
++    pub height_px: Option<u32>,
++    /// Approximate pixels per cell width
++    pub cell_width: u32,
++    /// Approximate pixels per cell height
++    pub cell_height: u32,
++    /// Whether running inside tmux (for passthrough wrapping)
++    pub in_tmux: bool,
++}
++
++impl Default for TerminalCaps {
++    fn default() -> Self {
++        Self::detect()
++    }
++}
++
++impl TerminalCaps {
++    /// Detect terminal graphics capabilities.
++    ///
++    /// Priority order: TERMVIEW_PROTOCOL/VCAD_PROTOCOL override > Kitty > iTerm2 > Sixel > HalfBlock > Braille
++    pub fn detect() -> Self {
++        let in_tmux = env::var("TMUX").is_ok();
++
++        // 0. Explicit override via TERMVIEW_PROTOCOL env var (fall back to VCAD_PROTOCOL)
++        let proto_override = env::var("TERMVIEW_PROTOCOL")
++            .or_else(|_| env::var("VCAD_PROTOCOL"))
++            .ok();
++
++        if let Some(proto) = proto_override {
++            let protocol = match proto.to_lowercase().as_str() {
++                "kitty" => GraphicsProtocol::Kitty,
++                "sixel" => GraphicsProtocol::Sixel,
++                "iterm2" => GraphicsProtocol::ITerm2,
++                "halfblock" => GraphicsProtocol::HalfBlock,
++                "braille" => GraphicsProtocol::Braille,
++                _ => GraphicsProtocol::HalfBlock,
++            };
++            let (cell_width, cell_height) = match protocol {
++                GraphicsProtocol::Kitty => (10, 20),
++                GraphicsProtocol::ITerm2 => (9, 18),
++                GraphicsProtocol::Sixel => (8, 16),
++                _ => (8, 16),
++            };
++            // TERMVIEW_CELL_PX=WxH states the terminal's real cell size in
++            // pixels, so a pixel-protocol image covers the whole viewport
++            // instead of the fraction an assumed 8x16 cell would give.
++            let (cell_width, cell_height) = env::var("TERMVIEW_CELL_PX")
++                .ok()
++                .and_then(|value| {
++                    let (w, h) = value.split_once('x')?;
++                    Some((w.trim().parse::<u32>().ok()?, h.trim().parse::<u32>().ok()?))
++                })
++                .filter(|(w, h)| *w > 0 && *h > 0)
++                .unwrap_or((cell_width, cell_height));
++            return Self {
++                protocol,
++                true_color: true,
++                width_px: None,
++                height_px: None,
++                cell_width,
++                cell_height,
++                in_tmux,
++            };
++        }
++
++        // Pixel protocols (Kitty/iTerm2/Sixel) only work when NOT inside tmux,
++        // because tmux intercepts escape sequences. Users who have configured
++        // `set -g allow-passthrough on` can use TERMVIEW_PROTOCOL=kitty to override.
++        if !in_tmux {
++            // 1. Check for Kitty
++            if env::var("KITTY_WINDOW_ID").is_ok() {
++                return Self::kitty_with_tmux(false);
++            }
++
++            // 2. Check for WezTerm (supports Kitty protocol)
++            if env::var("WEZTERM_PANE").is_ok() {
++                return Self::kitty_with_tmux(false);
++            }
++
++            // 3. Check for Ghostty (supports Kitty protocol)
++            if env::var("GHOSTTY_BIN_DIR").is_ok() {
++                return Self::kitty_with_tmux(false);
++            }
++
++            // 4. Check for iTerm2
++            if env::var("TERM_PROGRAM")
++                .map(|v| v == "iTerm.app")
++                .unwrap_or(false)
++            {
++                return Self::iterm2_with_tmux(false);
++            }
++
++            // Also check LC_TERMINAL for nested sessions
++            if env::var("LC_TERMINAL")
++                .map(|v| v == "iTerm2")
++                .unwrap_or(false)
++            {
++                return Self::iterm2_with_tmux(false);
++            }
++
++            // 5. Check for terminals with known Sixel support
++            if Self::likely_sixel_support() {
++                return Self::sixel_with_tmux(false);
++            }
++        }
++
++        // 6. Check COLORTERM for true color support
++        let true_color = env::var("COLORTERM")
++            .map(|v| v == "truecolor" || v == "24bit")
++            .unwrap_or(false);
++
++        // Use half-block if we have true color, braille otherwise
++        Self {
++            protocol: if true_color {
++                GraphicsProtocol::HalfBlock
++            } else {
++                GraphicsProtocol::Braille
++            },
++            true_color,
++            width_px: None,
++            height_px: None,
++            cell_width: 8,
++            cell_height: 16,
++            in_tmux,
++        }
++    }
++
++    /// Check if terminal likely supports Sixel based on TERM variable.
++    fn likely_sixel_support() -> bool {
++        if let Ok(term) = env::var("TERM") {
++            // Only terminals with reliable Sixel support
++            let sixel_terms = ["mlterm", "foot", "foot-extra", "contour", "yaft-256color"];
++
++            for supported in sixel_terms {
++                if term.starts_with(supported) {
++                    return true;
++                }
++            }
++        }
++
++        // Check for explicit SIXEL environment hint
++        env::var("TERM_SIXEL").is_ok()
++    }
++
++    fn kitty_with_tmux(in_tmux: bool) -> Self {
++        Self {
++            protocol: GraphicsProtocol::Kitty,
++            true_color: true,
++            width_px: None,
++            height_px: None,
++            cell_width: 10,
++            cell_height: 20,
++            in_tmux,
++        }
++    }
++
++    fn iterm2_with_tmux(in_tmux: bool) -> Self {
++        Self {
++            protocol: GraphicsProtocol::ITerm2,
++            true_color: true,
++            width_px: None,
++            height_px: None,
++            cell_width: 9,
++            cell_height: 18,
++            in_tmux,
++        }
++    }
++
++    fn sixel_with_tmux(in_tmux: bool) -> Self {
++        Self {
++            protocol: GraphicsProtocol::Sixel,
++            true_color: true,
++            width_px: None,
++            height_px: None,
++            cell_width: 8,
++            cell_height: 16,
++            in_tmux,
++        }
++    }
++
++    /// Get the resolution multiplier for braille rendering.
++    ///
++    /// Returns (width_mult, height_mult) - how many "pixels" per character cell.
++    pub fn braille_resolution(&self) -> (u32, u32) {
++        // Braille uses 2x4 dot pattern
++        (2, 4)
++    }
++
++    /// Get the resolution multiplier for half-block rendering.
++    ///
++    /// Returns (width_mult, height_mult) - how many "pixels" per character cell.
++    pub fn halfblock_resolution(&self) -> (u32, u32) {
++        // Half-block uses 1x2 (upper half / lower half)
++        (1, 2)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn test_detect_defaults() {
++        // Just verify detection doesn't panic
++        let caps = TerminalCaps::detect();
++        assert!(caps.cell_width > 0);
++        assert!(caps.cell_height > 0);
++    }
++
++    #[test]
++    fn test_braille_resolution() {
++        let caps = TerminalCaps::default();
++        let (w, h) = caps.braille_resolution();
++        assert_eq!(w, 2);
++        assert_eq!(h, 4);
++    }
++}

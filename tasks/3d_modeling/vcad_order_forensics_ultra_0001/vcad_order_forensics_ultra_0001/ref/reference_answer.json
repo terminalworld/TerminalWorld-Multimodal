@@ -1,0 +1,9 @@
+{
+  "misordered_assembly": 1,
+  "intended_place": [
+    70,
+    30
+  ],
+  "turn_deg": 30,
+  "note": "The intended plate is written by `environment/reference_part.py --intended`."
+}

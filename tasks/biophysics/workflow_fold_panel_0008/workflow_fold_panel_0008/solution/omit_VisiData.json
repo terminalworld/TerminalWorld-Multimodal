@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "name": "full-context-native-reference",
+  "steps": [
+    {
+      "action": {
+        "type": "tool",
+        "tool": "wait",
+        "arguments": {
+          "mode": "delay",
+          "duration_ms": 8000,
+          "timeout_ms": 10000
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>0",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": " open-file<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-a><C-k>/workspace/artifacts/review.tsv<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F01<CR>lllle<C-a><C-k>select<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F02<CR>lllle<C-a><C-k>reject<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F03<CR>lllle<C-a><C-k>reject<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F04<CR>lllle<C-a><C-k>reject<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F02<CR>lllle<C-a><C-k>select<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F06<CR>lllle<C-a><C-k>select<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F07<CR>lllle<C-a><C-k>reject<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F08<CR>lllle<C-a><C-k>reject<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F09<CR>lllle<C-a><C-k>select<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F01<CR>lllle<C-a><C-k>reject<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F03<CR>lllle<C-a><C-k>select<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F12<CR>lllle<C-a><C-k>select<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F13<CR>lllle<C-a><C-k>select<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F07<CR>lllle<C-a><C-k>select<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "jhhhhh",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "le<C-a><C-k>F15<CR>lllle<C-a><C-k>select<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 150
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": " save-sheet<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-a><C-k>/workspace/artifacts/review.tsv<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": " open-file<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-a><C-k>/workspace/artifacts/review.tsv<CR>",
+          "delay_ms": 40
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "observe_grid",
+        "arguments": {
+          "format": "styled-grid"
+        }
+      }
+    }
+  ]
+}

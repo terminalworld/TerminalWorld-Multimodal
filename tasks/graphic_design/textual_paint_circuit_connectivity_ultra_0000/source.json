@@ -1,0 +1,7 @@
+{
+  "type": "direct_curated",
+  "repository": "https://github.com/1j01/textual-paint",
+  "commit": "d61de649a6a3a660d2b024e4259d99acbd45116b",
+  "license": "MIT",
+  "generation_method": "procedural_netlist+lattice_routing+hidden_gate_types+unrecorded_nets+unique_type_assignment"
+}

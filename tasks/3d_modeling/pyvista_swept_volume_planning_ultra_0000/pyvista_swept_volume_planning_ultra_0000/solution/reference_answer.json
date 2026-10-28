@@ -1,0 +1,5 @@
+{
+  "clear_path": "T1",
+  "first_collisions": "T2:3:PILLAR_A,T3:7:WALL,T4:9:BEAM,T5:10:SHELF",
+  "bottleneck": "8:BEAM"
+}

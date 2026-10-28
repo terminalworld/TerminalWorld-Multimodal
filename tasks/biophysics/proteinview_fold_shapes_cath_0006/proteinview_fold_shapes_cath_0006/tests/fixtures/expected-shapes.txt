@@ -1,0 +1,6 @@
+protein-1=alpha-beta-barrel
+protein-2=5-propeller
+protein-3=6-propeller
+protein-4=7-propeller
+protein-5=alpha-alpha-barrel
+protein-6=beta-barrel

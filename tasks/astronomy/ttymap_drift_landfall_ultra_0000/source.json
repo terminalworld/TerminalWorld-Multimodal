@@ -1,0 +1,8 @@
+{
+  "type": "direct_curated",
+  "repository": "https://github.com/Kohei-Wada/ttymap",
+  "tag": "v0.3.0",
+  "commit": "e198d3255237a4e51f380583444c6058a3abe078",
+  "license": "MIT OR Apache-2.0",
+  "notes": "Upstream ttymap is built unmodified from the pinned tag and the image build asserts the exact commit, because upstream declares its CLI, Lua surface, and config schema unstable during the WIP phase. The world, the convoy log, the task runtime layer, the controlled launcher, and all verification are task-local."
+}

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+action="${1:-}";target="${2:-}"
+nonce="$(date +%s%N)-$$"
+patch="$(python3 -c 'import json,sys;print(json.dumps({"spec":{"command":sys.argv[1],"target":sys.argv[2],"nonce":sys.argv[3]}}))' "$action" "$target" "$nonce")"
+namespace="ledger-ha"
+kubectl --kubeconfig "${KUBECONFIG:-/opt/task/agent.kubeconfig}" -n "$namespace" patch taskmission primary --type=merge -p "$patch"
+printf 'Requested %s%s. Return to the mission and observe the result.\n' "$action" "${target:+ on $target}"

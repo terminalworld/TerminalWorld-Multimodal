@@ -1,0 +1,5 @@
+show-read-feeds yes
+show-read-articles yes
+download-timeout 1
+browser "true"
+bind-key R toggle-article-read

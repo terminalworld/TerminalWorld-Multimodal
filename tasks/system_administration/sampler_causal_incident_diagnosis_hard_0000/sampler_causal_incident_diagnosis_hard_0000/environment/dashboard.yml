@@ -1,0 +1,128 @@
+theme: dark
+
+runcharts:
+  - title: REQUEST RATE / P95 LATENCY
+    position: [[0, 0], [40, 13]]
+    rate-ms: 500
+    scale: 1
+    legend:
+      enabled: true
+      details: true
+    items:
+      - label: request_rps
+        color: 39
+        sample: metric-probe rps
+      - label: p95_ms
+        color: 214
+        sample: metric-probe latency
+
+  - title: ORDERS DATABASE PRESSURE
+    position: [[40, 0], [40, 13]]
+    rate-ms: 500
+    scale: 1
+    legend:
+      enabled: true
+      details: true
+    items:
+      - label: pool_pct
+        color: 141
+        sample: metric-probe pool
+      - label: queue_depth
+        color: 203
+        sample: metric-probe queue
+
+gauges:
+  - title: CPU SNAPSHOT
+    position: [[40, 13], [40, 4]]
+    rate-ms: 500
+    scale: 0
+    color: 39
+    cur:
+      sample: metric-probe cpu
+    max:
+      sample: echo 100
+    min:
+      sample: echo 0
+  - title: DB POOL SNAPSHOT
+    position: [[40, 17], [40, 4]]
+    rate-ms: 500
+    scale: 0
+    color: 141
+    cur:
+      sample: metric-probe pool
+    max:
+      sample: echo 100
+    min:
+      sample: echo 0
+  - title: QUEUE SNAPSHOT
+    position: [[40, 21], [40, 4]]
+    rate-ms: 500
+    scale: 0
+    color: 203
+    cur:
+      sample: metric-probe queue
+    max:
+      sample: echo 60
+    min:
+      sample: echo 0
+
+  - title: DB POOL OCCUPANCY
+    position: [[40, 25], [40, 3]]
+    rate-ms: 500
+    scale: 0
+    color: 141
+    cur:
+      sample: metric-probe pool
+    max:
+      sample: echo 100
+    min:
+      sample: echo 0
+
+  - title: ERROR BUDGET BURN
+    position: [[40, 29], [40, 3]]
+    rate-ms: 500
+    scale: 1
+    color: 196
+    cur:
+      sample: metric-probe burn
+    max:
+      sample: echo 100
+    min:
+      sample: echo 0
+
+sparklines:
+
+  - title: RETRY RATE
+    position: [[0, 13], [20, 12]]
+    rate-ms: 500
+    scale: 1
+    color: 220
+    sample: metric-probe retry
+
+  - title: 5XX RATE
+    position: [[20, 13], [20, 12]]
+    rate-ms: 500
+    scale: 1
+    color: 196
+    sample: metric-probe errors
+
+  - title: CPU USAGE
+    position: [[0, 25], [20, 7]]
+    rate-ms: 500
+    scale: 0
+    color: 39
+    sample: metric-probe cpu
+
+  - title: MEMORY USAGE
+    position: [[20, 25], [20, 7]]
+    rate-ms: 500
+    scale: 0
+    color: 82
+    sample: metric-probe memory
+
+textboxes:
+  - title: OBSERVATION STATUS
+    position: [[0, 32], [80, 7]]
+    rate-ms: 500
+    color: 250
+    sample: metric-probe status

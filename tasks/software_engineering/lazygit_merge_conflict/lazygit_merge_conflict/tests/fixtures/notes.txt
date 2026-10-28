@@ -1,0 +1,2 @@
+Confirm the production replica count after the merge.
+Keep this local incident note out of repository history.

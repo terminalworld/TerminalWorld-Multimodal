@@ -1,0 +1,7 @@
+gui:
+  showFileTree: false
+git:
+  diffContextSize: 2
+update:
+  method: never
+disableStartupPopups: true

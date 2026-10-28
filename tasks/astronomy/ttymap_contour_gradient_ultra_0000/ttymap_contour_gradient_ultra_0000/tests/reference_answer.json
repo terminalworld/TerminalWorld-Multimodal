@@ -1,0 +1,36 @@
+{
+  "corridors": {
+    "A": {
+      "steepest": "A4-A5",
+      "stretch": "A2-A3+A3-A4"
+    },
+    "B": {
+      "steepest": "B3-B4",
+      "stretch": "pass"
+    },
+    "C": {
+      "steepest": "C4-C5",
+      "stretch": "C1-C2+C2-C3"
+    },
+    "D": {
+      "steepest": "D2-D3",
+      "stretch": "pass"
+    },
+    "E": {
+      "steepest": "E1-E2",
+      "stretch": "E3-E4"
+    },
+    "F": {
+      "steepest": "F4-F5",
+      "stretch": "pass"
+    },
+    "G": {
+      "steepest": "G2-G3",
+      "stretch": "G3-G4+G4-G5"
+    },
+    "H": {
+      "steepest": "H1-H2",
+      "stretch": "pass"
+    }
+  }
+}

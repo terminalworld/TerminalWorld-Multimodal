@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "name": "oracle",
+  "steps": [
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 700
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":%delete _"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>i"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "\"\"\"A tiny include-aware document renderer.\"\"\"<cr><cr>from __future__ import annotations<cr><cr>from collections.abc import Callable, Mapping<cr><cr>from src.directives import indent_block, parse_include<cr>from src.paths import normalize_target<cr><cr><cr>class IncludeCycle(ValueError):<cr>    \"\"\"An include returned to a document already being expanded.\"\"\"<cr><cr><cr>def render_document(<cr>    root: str,<cr>    sources: Mapping[str, str],<cr>    on_source: Callable[[str, str], str],<cr>) -> str:<cr>    \"\"\"Render a document tree after processing every source.\"\"\"<cr><cr>    def expand(name: str, stack: tuple[str, ...]) -> str:<cr>        if name in stack:<cr>            start = stack.index(name)<cr>            cycle = (*stack[start:], name)<cr>            raise IncludeCycle(\" -> \".join(cycle))<cr>        text = on_source(name, sources[name])<cr>        output: list[str] = []<cr>        for line in text.splitlines(keepends=True):<cr>            directive = parse_include(line)<cr>            if directive is not None:<cr>                indent, raw_target = directive<cr>                expanded = expand(<cr>                    normalize_target(name, raw_target),<cr>                    (*stack, name),<cr>                )<cr>                output.append(indent_block(expanded, indent))<cr>            else:<cr>                output.append(line)<cr>        return \"\".join(output)<cr><cr>    return expand(root, ())<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":write"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":edit src/paths.py"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":%delete _"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>i"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "\"\"\"Path resolution for document include directives.\"\"\"<cr><cr>from __future__ import annotations<cr><cr>import posixpath<cr><cr><cr>def normalize_target(current: str, target: str) -> str:<cr>    \"\"\"Resolve a relative source key without allowing root escape.\"\"\"<cr><cr>    if not target or target.startswith(\"/\"):<cr>        raise ValueError(\"include target must be relative\")<cr>    resolved = posixpath.normpath(posixpath.join(posixpath.dirname(current), target))<cr>    if resolved == \"..\" or resolved.startswith(\"../\"):<cr>        raise ValueError(\"include target escapes the source root\")<cr>    return resolved<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":write"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":edit src/directives.py"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":%delete _"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>i"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "\"\"\"Parse and format include directives.\"\"\"<cr><cr>from __future__ import annotations<cr><cr><cr>def parse_include(line: str) -> tuple[str, str] | None:<cr>    content = line.lstrip(\" \")<cr>    indent = line[: len(line) - len(content)]<cr>    prefix = \".. include:: \"<cr>    if not content.startswith(prefix):<cr>        return None<cr>    target = content.removeprefix(prefix).strip()<cr>    if not target:<cr>        raise ValueError(\"include target must not be empty\")<cr>    return indent, target<cr><cr><cr>def indent_block(text: str, indent: str) -> str:<cr>    return \"\".join(<cr>        indent + line if line.strip() else line<cr>        for line in text.splitlines(keepends=True)<cr>    )<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":write"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>1"
+        }
+      },
+      "settleMs": 2600
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>2"
+        }
+      },
+      "settleMs": 900
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "R"
+        }
+      },
+      "settleMs": 700
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "2"
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<space>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "j<space>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "j<space>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "c"
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "fix: propagate source events to includes"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 1000
+    }
+  ]
+}

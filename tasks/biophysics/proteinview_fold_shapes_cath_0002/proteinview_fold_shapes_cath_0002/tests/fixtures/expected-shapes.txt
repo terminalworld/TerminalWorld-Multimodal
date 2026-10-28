@@ -1,0 +1,6 @@
+protein-1=up-down-bundle
+protein-2=6-propeller
+protein-3=alpha-beta-barrel
+protein-4=beta-barrel
+protein-5=alpha-horseshoe
+protein-6=sandwich

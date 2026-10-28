@@ -1,0 +1,9 @@
+{
+  "name": "terminalworld-tetris-styled-grid",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "blessed": "0.1.81"
+  }
+}

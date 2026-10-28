@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "classification": "path_reconnaissance",
+  "source": "198.51.100.77",
+  "indicator_path": "/.env",
+  "status": "404",
+  "benign_decoy": "flash_sale_burst",
+  "phase_order": "flash_then_scan_then_crawler",
+  "action": "block_source_and_review_exposure"
+}

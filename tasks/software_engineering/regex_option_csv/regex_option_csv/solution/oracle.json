@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "name": "oracle",
+  "steps": [
+    {
+      "action": {
+        "type": "wait",
+        "durationMs": 700
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":%delete _"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>i"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "\"\"\"Parsing for a comma-separated regular-expression option.\"\"\"<cr><cr>from __future__ import annotations<cr><cr>from itertools import pairwise<cr><cr>from src.scanner import separator_indexes<cr><cr><cr>def split_regex_csv(value: str) -> tuple[str, ...]:<cr>    \"\"\"Split only at top-level unescaped commas.\"\"\"<cr><cr>    boundaries = (-1, *separator_indexes(value), len(value))<cr>    patterns = tuple(<cr>        value[start + 1 : stop].strip() for start, stop in pairwise(boundaries)<cr>    )<cr>    if not patterns or any(not pattern for pattern in patterns):<cr>        raise ValueError(\"empty regular expression\")<cr>    return patterns<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":write"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":edit src/scanner.py"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":%delete _"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>i"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "\"\"\"Locate top-level separators in regex configuration.\"\"\"<cr><cr>from __future__ import annotations<cr><cr><cr>def separator_indexes(value: str) -> tuple[int, ...]:<cr>    \"\"\"Return commas outside escaped or grouped regex syntax.\"\"\"<cr><cr>    indexes: list[int] = []<cr>    escaped = False<cr>    in_class = False<cr>    braces = 0<cr>    parentheses = 0<cr>    for index, character in enumerate(value):<cr>        if escaped:<cr>            escaped = False<cr>        elif character == \"\\\\\":<cr>            escaped = True<cr>        elif character == \"[\" and not in_class:<cr>            in_class = True<cr>        elif character == \"]\" and in_class:<cr>            in_class = False<cr>        elif not in_class and character in \"{(\":<cr>            if character == \"{\":<cr>                braces += 1<cr>            else:<cr>                parentheses += 1<cr>        elif not in_class and character in \"})\":<cr>            if character == \"}\":<cr>                if braces == 0:<cr>                    raise ValueError(\"unmatched closing brace\")<cr>                braces -= 1<cr>            else:<cr>                if parentheses == 0:<cr>                    raise ValueError(\"unmatched closing parenthesis\")<cr>                parentheses -= 1<cr>        elif character == \",\" and not in_class and braces == parentheses == 0:<cr>            indexes.append(index)<cr>    if escaped or in_class or braces or parentheses:<cr>        raise ValueError(\"incomplete regular expression group\")<cr>    return tuple(indexes)<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<esc>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": ":write"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>1"
+        }
+      },
+      "settleMs": 2600
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<C-b>2"
+        }
+      },
+      "settleMs": 900
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "R"
+        }
+      },
+      "settleMs": 700
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "2"
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<space>"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "j<space>"
+        }
+      },
+      "settleMs": 500
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "c"
+        }
+      },
+      "settleMs": 300
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "fix: parse comma-bearing regex options"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "tool",
+        "tool": "keystroke",
+        "arguments": {
+          "keys": "<cr>"
+        }
+      },
+      "settleMs": 1000
+    }
+  ]
+}

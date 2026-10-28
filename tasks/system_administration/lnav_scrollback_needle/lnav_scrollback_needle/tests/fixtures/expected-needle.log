@@ -1,0 +1,1 @@
+2026-03-14 05:15:00 ERROR [artifact-sync] checksum mismatch for artifact reports/2026/q1/shipments-00847.parquet expected=c41a9fe2 actual=7b03d6a1 node=worker-05

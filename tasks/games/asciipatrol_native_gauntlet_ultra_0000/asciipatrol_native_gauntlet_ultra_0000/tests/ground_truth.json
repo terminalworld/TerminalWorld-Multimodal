@@ -1,0 +1,9 @@
+{
+  "commit": "bd3bd7c4eebddc90c3aa793b14b4a9ff11b2637c",
+  "minimum_score": 30,
+  "minimum_cars": 3,
+  "minimum_checkpoint": "A",
+  "minimum_wall_seconds": 2,
+  "minimum_monitor_samples": 10,
+  "minimum_record_bytes": 60
+}

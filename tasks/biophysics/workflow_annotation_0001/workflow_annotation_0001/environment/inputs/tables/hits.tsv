@@ -1,0 +1,6 @@
+hit	annotation	search_score	required_domain_start	required_domain_end	database
+H1	hydrolase_like	210	1	12	simulated-v1
+H2	hydrolase_like	205	1	12	simulated-v1
+H3	hydrolase_like	200	1	12	simulated-v1
+H4	hydrolase_like	195	1	12	simulated-v1
+H5	hydrolase_like	190	1	12	simulated-v1

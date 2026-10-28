@@ -1,0 +1,5 @@
+candidate	sample	batch	chrom	position	ref	alt	caller
+V1	case	B1	chrPilot	180	T	A	simulation
+V2	case	B2	chrPilot	440	T	A	simulation
+V3	case	B3	chrPilot	700	T	A	simulation
+V4	case	B4	chrPilot	960	T	A	simulation

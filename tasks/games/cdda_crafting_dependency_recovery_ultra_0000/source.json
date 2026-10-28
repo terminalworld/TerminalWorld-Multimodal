@@ -1,0 +1,10 @@
+{
+  "type": "direct_curated",
+  "repository": "https://github.com/CleverRaven/Cataclysm-DDA",
+  "versions": {
+    "cataclysm-dda-curses": "0.F-3-9",
+    "debian": "bookworm"
+  },
+  "license": "CC-BY-SA-3.0 and bundled component licenses",
+  "generation_method": "real_ncurses_binary+native_challenge_checkpoint+single_attempt_root_monitor"
+}

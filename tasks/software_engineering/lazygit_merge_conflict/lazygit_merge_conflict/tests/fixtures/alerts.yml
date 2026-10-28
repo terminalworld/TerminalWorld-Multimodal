@@ -1,0 +1,4 @@
+alerts:
+  - name: payments-error-rate
+    threshold: 2%
+    window: 10m

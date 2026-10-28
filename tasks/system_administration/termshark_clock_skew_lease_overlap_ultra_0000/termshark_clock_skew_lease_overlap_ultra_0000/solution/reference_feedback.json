@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "verdict": "overlap_and_invalid_quorum",
+  "resource": "ledger",
+  "predecessor": "CERT-A/e101/orion",
+  "predecessor_quorum": "atlas+cedar+elm",
+  "predecessor_vote_frames": "107+111+116",
+  "predecessor_ok_frame": "frame_141",
+  "duplicate_vote": "frame_124_tcp_retransmission",
+  "old_exclusions": "118_birch_no_vote+121_dune_wrong_nonce",
+  "predecessor_end": "26500ms_by_elm",
+  "successor": "CERT-B/e102/nova",
+  "successor_vote_frames": "199+203+207",
+  "inadmissible_vote": "199_atlas_26400ms",
+  "successor_activation": "224/26400ms",
+  "release_state": "not_effective;request_195,response_260",
+  "overlap": "26400-26500ms/100ms",
+  "mutation_witness": "235_M-771_then_237_M-772",
+  "result_witness": "244+248_both_accepted",
+  "later_epoch": "two_votes_then_quorum_timeout",
+  "root_cause": "successor_counted_early_atlas_vote",
+  "action": "fence_nova_reconcile_then_reacquire"
+}
