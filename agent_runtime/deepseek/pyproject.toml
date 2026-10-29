@@ -1,0 +1,22 @@
+[project]
+name = "terminalworld-mm-deepseek-runtime"
+version = "0.1.0"
+description = "Restricted DeepSeek Harness agent runtime for TerminalWorld-MM"
+requires-python = ">=3.10"
+dependencies = [
+    "deepseek-harness-sdk==0.1.5rc1",
+    "imageio-ffmpeg>=0.6.0",
+    "pydantic>=2.12.0",
+    "requests>=2.31.0",
+]
+
+[project.scripts]
+tw-mm = "tw_mm.cli.tool_cli:main"
+tw-mm-deepseek-agent = "tw_mm_agent.deepseek_runtime:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"

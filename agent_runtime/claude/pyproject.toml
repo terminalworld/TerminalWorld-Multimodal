@@ -1,0 +1,22 @@
+[project]
+name = "terminalworld-mm-claude-code-runtime"
+version = "0.1.0"
+description = "Restricted Claude Code runtime for TerminalWorld-MM"
+requires-python = ">=3.10"
+dependencies = [
+    "claude-agent-sdk==0.2.132",
+    "imageio-ffmpeg>=0.6.0",
+    "pydantic>=2.8.0",
+    "requests>=2.31.0",
+]
+
+[project.scripts]
+tw-mm = "tw_mm.cli.tool_cli:main"
+tw-mm-claude-code-agent = "tw_mm_agent.claude_code_runtime:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"

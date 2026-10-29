@@ -1,0 +1,4 @@
+google-genai>=2.20.0
+imageio-ffmpeg>=0.6.0
+pydantic>=2.8.0
+requests>=2.31.0

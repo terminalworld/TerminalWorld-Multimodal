@@ -1,0 +1,66 @@
+ARG BASE_IMAGE=tw_sample_orig
+FROM ${BASE_IMAGE}
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV DISPLAY=:99
+ENV TERM=xterm-256color
+
+# Task images may declare an unprivileged USER (the TerminalWorld Science
+# images run as `tui`). Package installation needs root; the start script
+# drops back to the task user at runtime (TW_MM_TASK_USER, read from the
+# base image's config by the image builder).
+USER root
+
+RUN set -eu; \
+    printf '%s\n' \
+        'Acquire::Retries "10";' \
+        'Acquire::http::Timeout "120";' \
+        'Acquire::https::Timeout "120";' \
+        'Dpkg::Use-Pty "0";' \
+        > /etc/apt/apt.conf.d/80-tw-mm-network; \
+    apt-get update; \
+    if ! apt-get install -y --no-install-recommends \
+        xvfb \
+        openbox \
+        xterm \
+        xdotool \
+        scrot \
+        ffmpeg \
+        wmctrl \
+        imagemagick \
+        fonts-dejavu-core \
+        bsdutils \
+        util-linux \
+        procps; then \
+        rm -rf /var/lib/apt/lists/*; \
+        apt-get update; \
+        apt-get install -y --no-install-recommends \
+            xvfb \
+            openbox \
+            xterm \
+            xdotool \
+            scrot \
+            ffmpeg \
+            wmctrl \
+            imagemagick \
+            fonts-dejavu-core \
+            bsdutils \
+            util-linux \
+            procps; \
+    fi; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*; \
+    command -v script >/dev/null; \
+    command -v runuser >/dev/null; \
+    mkdir -p /tmp/tw_mm && chmod 1777 /tmp/tw_mm
+
+# The PTY tee wrapper depends on util-linux `script` (and `runuser` for the
+# user drop); the `command -v` checks above fail the build, not the episode,
+# if a base image lacks them.
+COPY start_visual.sh /usr/local/bin/start_visual.sh
+COPY tw-visual-launch.sh /usr/local/bin/tw-visual-launch.sh
+RUN chmod 755 /usr/local/bin/start_visual.sh /usr/local/bin/tw-visual-launch.sh
+
+WORKDIR /app
+
+CMD ["/usr/local/bin/start_visual.sh"]
