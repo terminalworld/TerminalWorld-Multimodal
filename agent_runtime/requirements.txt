@@ -1,0 +1,4 @@
+imageio-ffmpeg>=0.6.0
+openai-codex==0.159.2
+pydantic>=2.8.0
+requests>=2.31.0

@@ -1,0 +1,22 @@
+[project]
+name = "terminalworld-mm-muse-runtime"
+version = "0.1.0"
+description = "Restricted Muse Code agent runtime for TerminalWorld-MM"
+requires-python = ">=3.12"
+dependencies = [
+    "imageio-ffmpeg>=0.6.0",
+    "pydantic>=2.8.0",
+    "pyyaml>=6.0",
+    "requests>=2.31.0",
+]
+
+[project.scripts]
+tw-mm = "tw_mm.cli.tool_cli:main"
+tw-mm-muse-agent = "tw_mm_agent.muse_runtime:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
