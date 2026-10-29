@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.env
+*.orig
+/.venv/
+.pytest_cache/
+
+# Run outputs stay local for now. Nothing under outputs/ ships: the frame
+# dumps and videos are large binaries git can never forget, and the ledger
+# and trajectories are only useful once we decide to share run history.
+/outputs/
+outputs/
