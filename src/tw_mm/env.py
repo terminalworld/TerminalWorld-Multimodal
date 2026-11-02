@@ -71,6 +71,11 @@ XDOTOOL_TYPE_DELAY_FACTOR = 2
 # overruns a 128-pid limit and the encoder fails to open (an empty recording).
 # Four threads keep 1400x1880 at 60 fps on one CPU without dropping frames.
 VIDEO_ENCODER_THREADS = 4
+# view_video re-encodes a clip offline, so it has no frame rate to keep up
+# with: one thread is the fastest on one CPU and no slower on four (a 60 s
+# 1400x1880 clip: 3.4 s vs 6.1 s at 4 threads on 1 CPU, 3.0 s vs 3.5 s on 4),
+# and peaks at 18 pids instead of the ~113 of the default thread pool.
+CLIP_ENCODER_THREADS = 1
 # An encoder that cannot open exits 0.25-0.4 s after ffmpeg starts; watch the
 # process this long before reporting the recording as started.
 VIDEO_STARTUP_CHECK_SECONDS = 1.0
@@ -2409,6 +2414,8 @@ class TerminalWorldVisualEnv:
                 "-1",
                 "-c:v",
                 "libx264",
+                "-threads",
+                str(CLIP_ENCODER_THREADS),
                 "-preset",
                 "veryfast",
                 "-crf",
