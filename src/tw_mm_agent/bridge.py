@@ -108,6 +108,24 @@ class FrameBudgetExceeded(ValueError):
         return self.maximum_frames / self.frame_rate
 
 
+class NoFramesInClip(ValueError):
+    """The selected interval holds no frame at the requested frame rate.
+
+    A clip shorter than one sampling period (0.4 s at frame_fps 1) is a valid
+    request that yields nothing to deliver. It goes back to the agent like an
+    over-budget clip, which chooses new parameters; it never ends the episode
+    and no frame is substituted for the ones it asked for.
+    """
+
+    def __init__(self, *, duration_seconds: float, frame_rate: float | None) -> None:
+        self.duration_seconds = duration_seconds
+        self.frame_rate = frame_rate
+        super().__init__(
+            f"No frame falls inside the {duration_seconds:.3f}s clip at "
+            f"{frame_rate} frames per second."
+        )
+
+
 class ObservationBridge:
     """Validate MM artifacts and encode them for an agent's input capabilities."""
 
@@ -360,7 +378,11 @@ class ObservationBridge:
 
         frame_paths = tuple(sorted(output_dir.glob("frame_*.png")))
         if not frame_paths:
-            raise RuntimeError(f"Video frame extraction produced no frames: {video.path}")
+            shutil.rmtree(output_dir)
+            raise NoFramesInClip(
+                duration_seconds=video.duration_seconds,
+                frame_rate=target_fps,
+            )
         if len(frame_paths) > self.video_frame_budget:
             shutil.rmtree(output_dir)
             raise FrameBudgetExceeded(
@@ -511,6 +533,31 @@ class ObservationBridge:
                             "Call view_video again with the same path or "
                             "artifact_id and a shorter start_time/end_time "
                             "range, or explicitly request a lower frame_fps."
+                        ),
+                    }
+                except NoFramesInClip as exc:
+                    delivery = {
+                        "mode": "frames",
+                        "status": "no_frames_in_clip",
+                        "source_video_path": str(video.path),
+                        "source_sha256": video.sha256,
+                        "source_duration_seconds": video.duration_seconds,
+                        "source_frame_rate": video.frame_rate,
+                        "source_frame_count": video.frame_count,
+                        "requested_frame_fps": self._positive_float(
+                            result.get("requested_frame_fps")
+                        ),
+                        "artifact_id": result.get("artifact_id"),
+                        "source_reference": (
+                            result.get("artifact_id")
+                            or result.get("container_path")
+                        ),
+                        "message": (
+                            "No frame falls inside the selected clip at the "
+                            "requested frame rate, so nothing was delivered. "
+                            "Call view_video again with the same path or "
+                            "artifact_id and a longer start_time/end_time "
+                            "range, or explicitly request a higher frame_fps."
                         ),
                     }
 
