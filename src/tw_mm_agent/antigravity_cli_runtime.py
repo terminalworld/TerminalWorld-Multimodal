@@ -14,7 +14,16 @@ and a ``PreToolUse`` hook refuses the one tool agy keeps
 one decision JSON object per turn, which the runtime validates and executes
 through the restricted tw-mm CLI. A turn's text goes in on stdin; its image
 observations are injected by a ``PreInvocation`` hook as a system message
-with inline media, ahead of the model call that answers the turn.
+with inline media, ahead of the model call that answers the turn, and a
+``PostInvocation`` hook ends agy's loop after that call, so one answer is
+one turn.
+
+Google's backend sometimes reads a correct decision as a malformed function
+call (Gemini 4 Argon writes the JSON and then an empty function call). agy
+then re-asks the model and fails the turn although its reply holds the
+decision; the runtime executes the last valid decision in that reply instead
+of retrying the turn, and answers a reply with none at once with the
+native-call correction, without the backoff meant for server errors.
 
 ``agy`` is a native binary, so its egress goes through an allow-list proxy
 on the loopback interface (:mod:`tw_mm_agent.egress_proxy`) that lets it
@@ -62,7 +71,7 @@ from tw_mm_agent.antigravity_cli_config import (
     render_hooks,
     render_settings,
 )
-from tw_mm_agent.antigravity_cli_hooks import INJECTIONS, PENDING, TOOL_ATTEMPTS, queue_images
+from tw_mm_agent.antigravity_cli_hooks import INJECTIONS, PENDING, STOPS, TOOL_ATTEMPTS, queue_images
 from tw_mm_agent.antigravity_cli_prompts import ANTIGRAVITY_CLI_INSTRUCTIONS
 from tw_mm_agent.antigravity_cli_transport import AgyError, AgySession, AgyTurn
 from tw_mm_agent.bridge import ObservationBridge, result_for_model
@@ -71,6 +80,7 @@ from tw_mm_agent.deepseek_prompts import instructions_with_schema
 from tw_mm_agent.egress_proxy import EgressProxy, blocked_egress
 from tw_mm_agent.kimi_runtime import PIXEL_OBSERVATION_TOOLS, turn_input_for_observation
 from tw_mm_agent.prompts import (
+    NATIVE_CALL_CORRECTION,
     compose_agent_instructions,
     initial_prompt,
     load_resume_note,
@@ -143,6 +153,14 @@ _PERMANENT_ERROR_MARKERS = (
     "model not found",
     "no model is selected",
     "unknown model",
+)
+
+
+# How agy fails a turn whose reply Google's backend read as a malformed
+# function call ("Your previous response contained an improperly formatted
+# function call: Malformed function call: ... Function call is empty").
+_MALFORMED_CALL_MESSAGE = re.compile(
+    r"improperly formatted function call|malformed function call", re.IGNORECASE
 )
 
 
@@ -225,6 +243,42 @@ def is_permanent_failure(turn: AgyTurn) -> bool:
         return True
     text = _error_text(turn).lower()
     return any(marker in text for marker in _PERMANENT_ERROR_MARKERS)
+
+
+def is_malformed_function_call(turn: AgyTurn) -> bool:
+    return turn.status == "error" and bool(_MALFORMED_CALL_MESSAGE.search(_error_text(turn)))
+
+
+def last_decision_text(reply: str | None, enabled_tools: list[str]) -> str | None:
+    """The last valid decision JSON object in a reply, as text.
+
+    agy returns the text of every model call of a turn, so a reply it failed
+    as a malformed function call holds the first answer and those it asked
+    for again; the last one that is a valid decision for an enabled tool is
+    the model's answer.
+    """
+    if not reply:
+        return None
+    decoder = json.JSONDecoder()
+    candidates: list[str] = []
+    index = reply.find("{")
+    while index >= 0:
+        try:
+            _, end = decoder.raw_decode(reply, index)
+        except ValueError:
+            index = reply.find("{", index + 1)
+            continue
+        candidates.append(reply[index:end])
+        index = reply.find("{", end)
+    for text in reversed(candidates):
+        try:
+            decision = parse_decision(text)
+            if decision.tool in enabled_tools:
+                decision.validated_arguments()
+                return text
+        except Exception:
+            continue
+    return None
 
 
 def failure_text(turn: AgyTurn) -> str:
@@ -535,6 +589,10 @@ def run_antigravity_cli_agent(
     consecutive_transport_errors = 0
     injection_offset = 0
     attempts_offset = 0
+    stops_offset = 0
+    stops_total = 0
+    malformed_turns = 0
+    malformed_salvaged = 0
     session: AgySession | None = None
 
     def _sync_session() -> None:
@@ -577,6 +635,9 @@ def run_antigravity_cli_agent(
                 "usage_totals": usage_totals,
                 "model_calls": model_calls_total,
                 "tool_attempts_denied": tool_attempts_total,
+                "post_invocation_stops": stops_total,
+                "malformed_call_turns": malformed_turns,
+                "malformed_call_salvaged": malformed_salvaged,
                 "images_sent": images_sent,
                 "config": {k: v for k, v in run_config.items() if k != "instructions"},
             },
@@ -647,6 +708,7 @@ def run_antigravity_cli_agent(
             turn = session.run(turn_text, timeout=_TURN_TIMEOUT_SECONDS)
             injections, injection_offset = _read_new_rows(hook_state / INJECTIONS, injection_offset)
             attempts, attempts_offset = _read_new_rows(hook_state / TOOL_ATTEMPTS, attempts_offset)
+            stops, stops_offset = _read_new_rows(hook_state / STOPS, stops_offset)
             undelivered = (hook_state / PENDING).is_file()
             if undelivered:
                 (hook_state / PENDING).unlink(missing_ok=True)
@@ -655,6 +717,13 @@ def run_antigravity_cli_agent(
                 last_response = turn.response
             model_calls_total += turn.model_calls
             tool_attempts_total += len(attempts)
+            stops_total += len(stops)
+            reply = turn.response
+            malformed = is_malformed_function_call(turn)
+            if malformed:
+                malformed_turns += 1
+                reply = last_decision_text(turn.response, enabled_tool_names)
+            salvaged = malformed and reply is not None
             if turn.usage is not None:
                 usage = turn.usage
                 for key, value in turn.usage.items():
@@ -679,6 +748,9 @@ def run_antigravity_cli_agent(
                     # refused by the PreToolUse hook before it ran.
                     "tool_attempts": list(turn.tool_attempts),
                     "tool_attempts_denied": attempts,
+                    # The PostInvocation hook's calls: it ends agy's loop
+                    # after the turn's model call.
+                    "post_invocation_stops": len(stops),
                     "usage": turn.usage,
                     "session_usage": turn.session_usage,
                     "num_turns": turn.num_turns,
@@ -687,7 +759,7 @@ def run_antigravity_cli_agent(
                     "stderr_tail": turn.stderr.strip()[-1000:] or None,
                 },
             )
-            if turn_images and undelivered and turn.status == "succeeded":
+            if turn_images and undelivered and (turn.status == "succeeded" or salvaged):
                 # The model answered without the turn's images: the hook did
                 # not run. Going on would leave it acting on a screen it never
                 # saw.
@@ -720,7 +792,32 @@ def run_antigravity_cli_agent(
                 turn_images = list(sent_images) if undelivered else []
                 continue
 
-            if turn.status != "succeeded":
+            if malformed:
+                retry_attempt = 0
+                if salvaged:
+                    malformed_salvaged += 1
+                    _append_jsonl(
+                        trace_path,
+                        {"event": "malformed_call_salvaged", "timestamp": time.time(),
+                         "turn": turn_index, "model_calls": turn.model_calls,
+                         "decision_text": reply, "error": (turn.error or "")[:500]},
+                    )
+                else:
+                    # The model answered, with no decision agy could pass on:
+                    # a turn, corrected at once like a native call (no backoff,
+                    # nothing went wrong on the server).
+                    turns += 1
+                    _append_jsonl(
+                        trace_path,
+                        {"event": "invalid_decision", "timestamp": time.time(),
+                         "turn": turn_index, "error": failure_text(turn),
+                         "malformed_function_call": True,
+                         **invalid_response_fields(turn.response)},
+                    )
+                    turn_text = validation_error_prompt(NATIVE_CALL_CORRECTION)
+                    turn_images = list(sent_images) if undelivered else []
+                    continue
+            elif turn.status != "succeeded":
                 failure = failure_text(turn)
                 if is_context_exhausted(turn):
                     return _outcome("context_exhausted", failure)
@@ -746,7 +843,7 @@ def run_antigravity_cli_agent(
             retry_attempt = 0
 
             try:
-                decision = parse_decision(turn.response, lenient=True)
+                decision = parse_decision(reply, lenient=True)
                 if decision.tool not in enabled_tool_names:
                     raise ValueError(
                         f"tool {decision.tool!r} is not enabled in this episode; "
@@ -755,13 +852,16 @@ def run_antigravity_cli_agent(
                 validated_arguments = decision.validated_arguments()
             except Exception as exc:
                 turns += 1
+                # A native tool call ends the turn (the PostInvocation hook
+                # stops agy after it), so its answer has no decision.
+                native_call = bool(attempts or turn.tool_attempts)
                 _append_jsonl(
                     trace_path,
                     {"event": "invalid_decision", "timestamp": time.time(),
-                     "turn": turn_index, "error": str(exc),
+                     "turn": turn_index, "error": str(exc), "native_call": native_call,
                      **invalid_response_fields(turn.response)},
                 )
-                turn_text = validation_error_prompt(str(exc))
+                turn_text = validation_error_prompt(NATIVE_CALL_CORRECTION if native_call else str(exc))
                 continue
 
             result = executor.execute(decision)
@@ -884,7 +984,8 @@ def run_preflight(
             report["version_ok"]
             and report["model_offered"]
             and report["init_agent"] == AGENT_NAME
-            and {"tw-mm-observation:PreInvocation", "tw-mm-tool-gate:PreToolUse"} <= set(report["hooks"])
+            and {"tw-mm-observation:PreInvocation", "tw-mm-tool-gate:PreToolUse",
+                 "tw-mm-turn-stop:PostInvocation"} <= set(report["hooks"])
         )
     except Exception as exc:
         report["ok"] = False

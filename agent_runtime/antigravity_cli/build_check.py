@@ -12,13 +12,14 @@ The build fails if:
 - the command line gains ``--json-schema`` (whose built-in ``finish`` nudge
   collides with the episode's own ``finish`` tool) or loses stream-json,
   ``--disable-slash-commands`` or the custom agent;
-- ``hooks.json`` stops wiring ``PreInvocation`` and a catch-all
-  ``PreToolUse`` to this image's hook module;
+- ``hooks.json`` stops wiring ``PreInvocation``, a catch-all
+  ``PreToolUse`` and ``PostInvocation`` to this image's hook module;
 - the ``inject`` hook, run as agy runs it (``sh -c`` in the hooks
   directory, context on stdin), does not turn a queued turn into exactly one
   ``systemMessage`` step with every image inline, base64-exact, and nothing
   on the next call;
 - the ``deny`` hook does not refuse a tool call and log it;
+- the ``stop`` hook does not end agy's loop and log it;
 - the settings let agy spend AI credits.
 """
 
@@ -37,7 +38,7 @@ from tw_mm_agent.antigravity_cli_config import (
     build_command,
     render_settings,
 )
-from tw_mm_agent.antigravity_cli_hooks import INJECTIONS, PENDING, TOOL_ATTEMPTS, queue_images
+from tw_mm_agent.antigravity_cli_hooks import INJECTIONS, PENDING, STOPS, TOOL_ATTEMPTS, queue_images
 from tw_mm_agent.antigravity_cli_prompts import ANTIGRAVITY_CLI_INSTRUCTIONS
 from tw_mm_agent.antigravity_cli_runtime import write_sealed_home
 from tw_mm_agent.prompts import compose_agent_instructions
@@ -93,6 +94,7 @@ def main() -> None:
         gate = hooks["tw-mm-tool-gate"]["PreToolUse"][0]
         _check(gate["matcher"] in {"*", ""}, "the PreToolUse gate does not match every tool")
         deny_command = gate["hooks"][0]["command"]
+        stop_command = hooks["tw-mm-turn-stop"]["PostInvocation"][0]["command"]
         hooks_dir = layout["hooks_file"].parent
 
         images = []
@@ -120,6 +122,10 @@ def main() -> None:
         denied = _run_hook(deny_command, hooks_dir, {"toolCall": {"name": "manage_task", "args": {}}})
         _check(denied.get("decision") == "deny", f"deny produced {denied}")
         _check("manage_task" in (hook_state / TOOL_ATTEMPTS).read_text(), "the denied call was not logged")
+
+        stopped = _run_hook(stop_command, hooks_dir, {"invocationNum": 0, "conversationId": "c"})
+        _check(stopped == {"terminationBehavior": "terminate"}, f"stop produced {stopped}")
+        _check(len((hook_state / STOPS).read_text().splitlines()) == 1, "the stop was not logged")
     print(f"antigravity_cli build check passed (agy {version})")
 
 
