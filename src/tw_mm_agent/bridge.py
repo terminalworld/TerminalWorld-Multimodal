@@ -364,8 +364,9 @@ class ObservationBridge:
                 "0:v:0",
                 "-vf",
                 ",".join(filters),
-                "-vsync",
-                "0",
+                # FFmpeg 9 (imageio-ffmpeg >= 0.8.0) removed -vsync.
+                "-fps_mode",
+                "passthrough",
                 "-y",
                 str(output_pattern),
             ],
