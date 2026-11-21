@@ -24,7 +24,6 @@ timeout_sec = 180.0
 
 [agent]
 timeout_sec = 7200.0
-max_actions = 375
 max_wait_ms = 10000
 tools = [
   "keystroke",

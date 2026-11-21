@@ -22,7 +22,6 @@ timeout_sec = 60.0
 
 [agent]
 timeout_sec = 7200.0
-max_actions = 300
 tools = [
   "keystroke",
   "observe_grid",

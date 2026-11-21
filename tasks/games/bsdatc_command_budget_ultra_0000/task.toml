@@ -21,7 +21,6 @@ timeout_sec = 60.0
 
 [agent]
 timeout_sec = 7200.0
-max_actions = 1200
 tools = ["keystroke", "observe_grid", "wait", "last_k_grids", "grid_video_start",
   "grid_video_status", "grid_video_stop", "view_grid_video", "current_shot",
   "last_k_frames", "view_video", "video_start", "video_status", "video_stop", "finish"]

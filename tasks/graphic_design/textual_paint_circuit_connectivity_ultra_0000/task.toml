@@ -20,7 +20,6 @@ timeout_sec = 60.0
 
 [agent]
 timeout_sec = 7200.0
-# The oracle repair takes 219 input actions; the budget is not meant to bind.
 max_actions = 600
 tools = [
   "keystroke",
