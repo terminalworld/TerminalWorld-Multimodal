@@ -364,10 +364,7 @@ class ObservationBridge:
                 "0:v:0",
                 "-vf",
                 ",".join(filters),
-                # Every filtered frame is written as it comes. -fps_mode is
-                # what ffmpeg 5.1+ calls the old -vsync, which ffmpeg 9
-                # removed; "passthrough" is -vsync 0 (identical frames,
-                # checked byte for byte on ffmpeg 7.0.2, 2026-11-02).
+                # FFmpeg 9 (imageio-ffmpeg >= 0.8.0) removed -vsync.
                 "-fps_mode",
                 "passthrough",
                 "-y",
