@@ -1,6 +1,6 @@
 """Drive one headless ``agy`` conversation over stream-json.
 
-agy 1.4.8 in print mode with ``--input-format stream-json --output-format
+agy in print mode with ``--input-format stream-json --output-format
 stream-json`` keeps one conversation open for as long as stdin is: every
 input line ``{"event": "user", "message": {"content": [{"type": "text",
 "text": ...}]}}`` runs one turn. On stdout it writes an ``init`` event at
@@ -61,6 +61,13 @@ class AgyTurn:
     duration_seconds: float = 0.0
     stderr: str = ""
     unknown_events: tuple[str, ...] = field(default_factory=tuple)
+    # ACP only (antigravity_cli_acp): the prompt's stopReason, whether the
+    # turn was cancelled at the end of its first model call, the text of any
+    # later call that still arrived, and the length of the thought text.
+    stop_reason: str | None = None
+    cut_after_first_call: bool = False
+    later_call_text: str | None = None
+    thought_chars: int = 0
 
 
 def user_message(text: str) -> dict[str, Any]:

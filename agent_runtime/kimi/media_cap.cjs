@@ -19,7 +19,10 @@
 // none of the older ones comes back. The runtime mirrors both cuts with its
 // KimiMediaLedger and tells the model which steps' images it no longer sees;
 // each request's counts are appended to TW_MM_MEDIA_LOG so the runtime can
-// check the two agree.
+// check the two agree. An explicit processed-media-budget HTTP 400 drops
+// the oldest quarter of remaining images and retries the same body up to
+// three times. The newest image-bearing message is protected in full;
+// response-driven dropped identities are logged for the runtime ledger.
 
 'use strict';
 
@@ -30,6 +33,7 @@ const LIMIT = Number.parseInt(process.env.TW_MM_MEDIA_ITEM_LIMIT || '0', 10);
 const SLACK = Number.parseInt(process.env.TW_MM_MEDIA_ITEM_SLACK || '20', 10);
 const logPath = process.env.TW_MM_MEDIA_LOG || '';
 const statePath = process.env.TW_MM_MEDIA_STATE || '';
+const MAX_MEDIA_RETRIES = 3;
 
 // One id per image part: its data URL's digest and how many parts before it
 // carry the same one. Kimi Code drops every copy of a URL at once, so an
@@ -94,6 +98,7 @@ function capBody(text) {
     record({ unparsed: true });
     return null;
   }
+  if (!body || !Array.isArray(body.messages)) return null;
   const parts = [];
   for (const message of Array.isArray(body.messages) ? body.messages : []) {
     if (!Array.isArray(message.content)) continue;
@@ -104,17 +109,46 @@ function capBody(text) {
   const ids = identities(parts.map((part) => String((part.image_url && part.image_url.url) || '')));
   const capped = loadCapped();
   const before = capped.size;
+  const previous = new Set(capped);
   cut(ids, capped);
   if (capped.size !== before) saveCapped(capped);
   const gone = new Set(parts.filter((_, index) => capped.has(ids[index])));
-  record({ images: parts.length, stripped: gone.size, sent: parts.length - gone.size });
-  if (gone.size === 0) return null;
+  const counts = { images: parts.length, stripped: gone.size, sent: parts.length - gone.size };
   for (const message of body.messages) {
     if (Array.isArray(message.content)) {
       message.content = message.content.filter((part) => !gone.has(part));
     }
   }
-  return JSON.stringify(body);
+  return { text: gone.size ? JSON.stringify(body) : text, body, parts, ids, capped, counts,
+           newly_capped_ids: [...capped].filter((id) => !previous.has(id)) };
+}
+
+function mediaBudgetRefusal(text) {
+  let message;
+  try { message = JSON.parse(text).error.message; } catch { return false; }
+  if (typeof message !== 'string') return false;
+  message = message.trim().toLowerCase().replace(/\.$/, '');
+  return message === 'media inputs exceed the encoded media budget after processing'
+    || /^media inputs total [\d.]+ mib after processing \(\d+ objects?\), above the [\d.]+ mib/.test(message);
+}
+
+function shrinkForMedia(prepared) {
+  const { body, parts, ids, capped } = prepared;
+  const remaining = parts.map((part, index) => ({ part, id: ids[index] }))
+    .filter(({ id }) => !capped.has(id));
+  if (!remaining.length) return [];
+  const messages = body.messages.filter((message) => Array.isArray(message.content));
+  // The newest image-bearing message is protected in full. Use original
+  // part references, including the ones capBody removed from the payload.
+  const newestPart = remaining[remaining.length - 1].part;
+  const newest = messages.find((message) => message.content.includes(newestPart));
+  const protectedParts = new Set(newest ? newest.content : []);
+  const older = remaining.filter(({ part }) => !protectedParts.has(part));
+  const drop = older.slice(0, Math.ceil(remaining.length / 4)).map(({ id }) => id);
+  if (!drop.length) return [];
+  for (const id of drop) capped.add(id);
+  saveCapped(capped);
+  return drop;
 }
 
 function isChatRequest(input, init) {
@@ -132,10 +166,37 @@ function isChatRequest(input, init) {
 // image if a release stops doing so.
 if (LIMIT > 0 && typeof globalThis.fetch === 'function') {
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = function cappedFetch(input, init) {
+  globalThis.fetch = async function cappedFetch(input, init) {
     if (init && typeof init.body === 'string' && isChatRequest(input, init)) {
-      const capped = capBody(init.body);
-      if (capped !== null) init = { ...init, body: capped };
+      const original = init.body;
+      for (let attempt = 0; ; attempt += 1) {
+        // Rebuild from the same original body: no new user turn, image,
+        // tool execution or successful model answer is introduced.
+        const prepared = capBody(original);
+        if (!prepared) return originalFetch.call(this, input, init);
+        let response;
+        try {
+          response = await originalFetch.call(this, input, { ...init, body: prepared.text });
+        } catch (error) {
+          record({ ...prepared.counts, newly_capped_ids: prepared.newly_capped_ids,
+                   size_retries: attempt });
+          throw error;
+        }
+        let refusal = false;
+        if (response.status === 400) {
+          // Inspect a clone so an unrecovered error reaches Kimi unchanged.
+          try { refusal = mediaBudgetRefusal(await response.clone().text()); } catch {}
+        }
+        const removed = refusal && attempt < MAX_MEDIA_RETRIES ? shrinkForMedia(prepared) : [];
+        record({ ...prepared.counts, status: response.status, size_retries: attempt,
+                 newly_capped_ids: [...prepared.newly_capped_ids, ...removed],
+                 ...(refusal ? { media_budget_refusal: true } : {}),
+                 ...(removed.length ? { retrying: true, removed_images: removed.length } : {}) });
+        if (!removed.length) return response;
+        if (response.body) {
+          try { await response.body.cancel(); } catch {}
+        }
+      }
     } else if (isChatRequest(input, init)) {
       record({ unparsed: true });
     }

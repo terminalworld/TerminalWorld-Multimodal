@@ -46,7 +46,9 @@ from tw_mm_agent.antigravity_cli_config import (
     AGY_SHA256,
     AGY_VERSION,
     DEFAULT_MODEL,
+    DEFAULT_TRANSPORT,
     EFFORT_LEVELS,
+    TRANSPORTS,
 )
 from tw_mm_agent.antigravity_cli_runtime import (
     DEFAULT_HOME,
@@ -245,6 +247,7 @@ class AntigravityCliAdapter:
         login_file: str | Path = DEFAULT_LOGIN_FILE,
         model: str | None = None,
         effort: str | None = None,
+        transport: str | None = None,
         min_remaining_percent: float = DEFAULT_MIN_REMAINING_PERCENT,
         quota_check_seconds: float = DEFAULT_QUOTA_CHECK_SECONDS,
         turn_timeout_seconds: int | None = None,
@@ -252,9 +255,9 @@ class AntigravityCliAdapter:
         image_builder: AntigravityCliAgentImageBuilder | None = None,
         rebuild_image: bool = False,
         remove_image_after_run: bool = False,
-        # The 2 GiB home tmpfs (agy keeps a copy of every image the model saw)
+        # The 4 GiB home tmpfs (agy keeps a copy of every image the model saw)
         # is charged to the container's memory.
-        memory_limit: str = "6g",
+        memory_limit: str = "8g",
         pids_limit: int = 512,
         video_frame_budget: int = 64,
     ) -> None:
@@ -274,6 +277,11 @@ class AntigravityCliAdapter:
         if effort and effort not in EFFORT_LEVELS:
             raise ValueError(f"effort must be one of {list(EFFORT_LEVELS)}, got {effort!r}")
         self.effort = effort or None
+        # ACP (prompts carry their images; one model call per turn) unless
+        # stream-json (text on stdin, images through a hook) is asked for.
+        self.transport = transport or DEFAULT_TRANSPORT
+        if self.transport not in TRANSPORTS:
+            raise ValueError(f"transport must be one of {list(TRANSPORTS)}, got {transport!r}")
         if not 0 <= min_remaining_percent < 100:
             raise ValueError("min_remaining_percent must be in [0, 100)")
         self.min_remaining_percent = min_remaining_percent
@@ -321,6 +329,7 @@ class AntigravityCliAdapter:
     def _agy_environment(self) -> dict[str, str]:
         environment = {
             "TW_MM_AGY_MODEL": self.model,
+            "TW_MM_AGY_TRANSPORT": self.transport,
             "TW_MM_AGY_OAUTH_TOKEN_FILE": DEFAULT_TOKEN_FILE,
             "TW_MM_AGY_MIN_REMAINING_PERCENT": str(self.min_remaining_percent),
             "TW_MM_AGY_QUOTA_CHECK_SECONDS": str(self.quota_check_seconds),

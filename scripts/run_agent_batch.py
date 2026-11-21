@@ -93,9 +93,12 @@ DEFAULT_OBSERVATION = "both"
 # Agent statuses that mean the agent really ran and reached a verdict. A run
 # that never got that far (image build failure, bad credentials, controller
 # error) is not counted as an attempt, so fixing the cause and re-running the
-# batch picks it up again.
+# batch picks it up again. "adjudicated" is written into the ledger by hand: the
+# operator scored the task (reward 0) without a run reaching a verdict, and the
+# batch must not start it again.
 ATTEMPTED_AGENT_STATUSES = frozenset(
-    {"completed", "max_turns", "max_steps", "timeout", "context_exhausted", "invalid_output"}
+    {"completed", "max_turns", "max_steps", "timeout", "context_exhausted", "invalid_output",
+     "adjudicated"}
 )
 
 # A provider quota that has run out is not a property of the task: every
@@ -407,6 +410,37 @@ def read_ledger(
     return seen
 
 
+def adjudicated_tasks(
+    output_root: Path,
+    agent: AgentSpec,
+    model: str | None,
+    observation: str,
+) -> set[str]:
+    """Task ids the operator scored by hand for this agent, model and channel.
+
+    Such a task is done: it is neither run again (``already_run`` counts the
+    ledger row) nor resumed, whatever its newest run looks like.
+    """
+    path = ledger_path(output_root, agent)
+    if not path.is_file():
+        return set()
+    found: set[str] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(record, dict) or record.get("agent_status") != "adjudicated":
+            continue
+        if record.get("provider") != agent.provider or record.get("observation") != observation:
+            continue
+        if model is not None and model not in {record.get("requested_model"), record.get("resolved_model")}:
+            continue
+        if isinstance(record.get("task_id"), str):
+            found.add(record["task_id"])
+    return found
+
+
 def already_run(
     ledger: dict[str, set[tuple[str | None, str]]],
     task_id: str,
@@ -436,7 +470,10 @@ def already_run(
 
 # Adapters whose runtime can take a resume note (tw_mm.orchestration.resume).
 RESUMABLE_PROVIDERS = frozenset(
-    {"claude_cli", "codex_cli", "antigravity_cli", "grok", "kimi", "glm", "minimax", "mistral", "muse"}
+    {
+        "claude_cli", "codex_cli", "antigravity_cli", "deepseek", "grok", "kimi", "glm",
+        "minimax", "mistral", "muse",
+    }
 )
 # --resume-* budget options passed through to a resumed run's runner.
 RESUME_BUDGET_OPTIONS = (
@@ -765,6 +802,12 @@ def execute_batch(
     # --resume-unfinished selected the task to resume that run. It still goes
     # ahead while that run is the one to resume; once another batch has
     # resumed or rerun the task, it is skipped like any finished task.
+    # A task the operator scored by hand is never resumed.
+    adjudicated = (
+        adjudicated_tasks(args.output_root, agent, args.model, args.observation)
+        if args.resume_unfinished and not args.force
+        else set()
+    )
     planned_resumes = (
         {
             task.task_id: interrupted_run(
@@ -772,6 +815,7 @@ def execute_batch(
                 unfinished=True, args=args,
             )
             for task in selected
+            if task.task_id not in adjudicated
         }
         if args.resume_unfinished and not args.force
         else {}
@@ -1099,15 +1143,20 @@ def main(argv: list[str] | None = None) -> int:
         # A task whose newest run ran out of budget before finish counts as
         # run; it goes back on the list when that run can be resumed.
         waiting = {t.task_id for t in pending}
+        # A task the operator scored by hand stays done.
+        adjudicated = adjudicated_tasks(args.output_root, agent, args.model, args.observation)
         pending = [
             t
             for t in tasks
             if t.task_id in waiting
-            or interrupted_run(
-                args.output_root, agent, t, args.model, args.observation,
-                unfinished=True, args=args, problems=resume_problems,
+            or (
+                t.task_id not in adjudicated
+                and interrupted_run(
+                    args.output_root, agent, t, args.model, args.observation,
+                    unfinished=True, args=args, problems=resume_problems,
+                )
+                is not None
             )
-            is not None
         ]
     skipped = len(tasks) - len(pending)
     selected = pending if args.limit is None else pending[: args.limit]

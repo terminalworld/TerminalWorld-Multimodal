@@ -152,9 +152,9 @@ class MistralAdapter:
         image_builder: MistralAgentImageBuilder | None = None,
         rebuild_image: bool = False,
         remove_image_after_run: bool = False,
-        # The 2 GiB home tmpfs is charged to the container's memory, so the
+        # The 4 GiB home tmpfs is charged to the container's memory, so the
         # limit is the Kimi container's 4 GiB plus the larger tmpfs.
-        memory_limit: str = "6g",
+        memory_limit: str = "8g",
         pids_limit: int = 512,
     ) -> None:
         if not api_key:

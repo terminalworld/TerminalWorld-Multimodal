@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Restricted ZCode (GLM) agent runtime for TerminalWorld-MM"
 requires-python = ">=3.10"
 dependencies = [
-    "imageio-ffmpeg>=0.6.0",
+    "imageio-ffmpeg>=0.6.0,<0.8",
     "pydantic>=2.8.0",
     "pyyaml>=6.0",
     "requests>=2.31.0",

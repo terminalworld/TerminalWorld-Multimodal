@@ -155,9 +155,9 @@ class MuseAdapter:
         image_builder: MuseAgentImageBuilder | None = None,
         rebuild_image: bool = False,
         remove_image_after_run: bool = False,
-        # The 2 GiB home tmpfs is charged to the container's memory: the
+        # The 4 GiB home tmpfs is charged to the container's memory: the
         # earlier 4 GiB with a 1 GiB home, plus the larger home.
-        memory_limit: str = "5g",
+        memory_limit: str = "7g",
         pids_limit: int = 512,
     ) -> None:
         if not api_key:

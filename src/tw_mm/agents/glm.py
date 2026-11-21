@@ -29,6 +29,13 @@ from tw_mm.agents.base import (
     AgentRunSpec,
     session_mount,
 )
+from tw_mm_agent.glm_config import (
+    DEFAULT_MISTRAL_MODEL,
+    ENDPOINTS,
+    MISTRAL_ENDPOINT,
+    ZAI_ENDPOINT,
+    zcode_model_for,
+)
 
 
 AGENT_UID = 10001
@@ -151,23 +158,34 @@ class GlmAdapter:
         model: str | None = None,
         base_url: str | None = None,
         effort: str | None = None,
+        endpoint: str = ZAI_ENDPOINT,
         turn_timeout_seconds: int | None = None,
         transport: str = "warm",
         client: Any | None = None,
         image_builder: GlmAgentImageBuilder | None = None,
         rebuild_image: bool = False,
         remove_image_after_run: bool = False,
-        # The 2 GiB home tmpfs is charged to the container's memory, so the
+        # The 4 GiB home tmpfs is charged to the container's memory, so the
         # limit is the former 4 GiB plus the larger tmpfs.
-        memory_limit: str = "6g",
+        memory_limit: str = "8g",
         pids_limit: int = 512,
     ) -> None:
+        if endpoint not in ENDPOINTS:
+            raise ValueError(f"endpoint must be one of {list(ENDPOINTS)}, got {endpoint!r}")
+        self.endpoint = endpoint
         if not api_key:
-            raise ValueError("A non-empty Z.ai API key is required")
+            raise ValueError(
+                "A non-empty Mistral API key is required" if endpoint == MISTRAL_ENDPOINT
+                else "A non-empty Z.ai API key is required"
+            )
         self.api_key = api_key
         # Resolved here rather than in the container so the run directory and
-        # the batch ledger name the model that actually ran.
-        self.model = model or DEFAULT_MODEL
+        # the batch ledger name the model that actually ran (on Mistral, by
+        # Mistral's own id).
+        self.model = model or (DEFAULT_MISTRAL_MODEL if endpoint == MISTRAL_ENDPOINT else DEFAULT_MODEL)
+        zcode_model_for(endpoint, self.model)
+        if base_url and endpoint == MISTRAL_ENDPOINT:
+            raise ValueError("base_url (ZAI_BASE_URL) applies to the Z.ai endpoint only")
         if base_url:
             parsed = urlparse(base_url)
             if parsed.scheme not in {"http", "https"} or not parsed.netloc:
@@ -231,7 +249,8 @@ class GlmAdapter:
             f"{int(time.time() * 1000)}"
         )
         environment = {
-            "ZAI_API_KEY": self.api_key,
+            ("MISTRAL_API_KEY" if self.endpoint == MISTRAL_ENDPOINT else "ZAI_API_KEY"): self.api_key,
+            "TW_MM_GLM_ENDPOINT": self.endpoint,
             "TW_MM_AGENT_TOKEN": spec.agent_token,
             "TW_MM_SERVER": spec.server_url,
             "TW_MM_TASK_ID": spec.task_id,

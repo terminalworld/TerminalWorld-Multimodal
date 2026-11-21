@@ -68,6 +68,14 @@ _USAGE_FIELDS = (("promptTokens", "input_tokens"), ("cachedTokens", "cached_inpu
                  ("completionTokens", "output_tokens"))
 
 
+def _is_compaction_update(update: dict[str, Any]) -> bool:
+    # Vibe reports internal compaction checkpoints through ACP tool updates.
+    # Identify the harness metadata rather than the model-visible title.
+    meta = update.get("_meta")
+    return (update.get("kind") == "think" and isinstance(meta, dict)
+            and meta.get("checkpoint_kind") == "compaction")
+
+
 def unknown_tool_message(name: str) -> str:
     """The result Vibe gives a native call to a tool it does not have
     (``FailedToolCall`` in ``vibe/core/llm/format.py``)."""
@@ -403,7 +411,8 @@ class VibeAcpTransport:
             # see or correct (91 answers in one turn in a real run). The
             # prompt is cancelled at the first call; the runtime then tells
             # the model what was wrong in its own next turn.
-            if not cancelled and update.get("sessionUpdate") in _TOOL_UPDATES:
+            if (not cancelled and update.get("sessionUpdate") in _TOOL_UPDATES
+                    and not _is_compaction_update(update)):
                 cancelled.append(True)
                 self._send({"jsonrpc": "2.0", "method": "session/cancel",
                             "params": {"sessionId": self.session_id}})
@@ -449,6 +458,8 @@ class VibeAcpTransport:
                 thoughts.append(str(content.get("text") or ""))
                 thought_chars += len(thoughts[-1])
             elif kind in _TOOL_UPDATES:
+                if _is_compaction_update(update):
+                    continue
                 call_id = str(update.get("toolCallId") or f"update-{index}")
                 call = calls.setdefault(call_id, {"title": None, "name": None, "status": None, "message": None})
                 meta = update.get("_meta") if isinstance(update.get("_meta"), dict) else {}

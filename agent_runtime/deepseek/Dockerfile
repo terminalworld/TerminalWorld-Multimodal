@@ -32,11 +32,20 @@ COPY src/tw_mm/tools/schemas.py ./src/tw_mm/tools/schemas.py
 RUN python -m pip install --no-cache-dir --no-deps . \
     && rm -rf /build
 
+# Since 0.2.1 dsh also loads native bindings through
+# node-addon-native-custom-loader, which copies each one to
+# $NARB_NATIVE_CACHE_DIR (default: under os.tmpdir()) and loads it from there.
+# The agent container's /tmp is a noexec tmpfs, so the cache lives in the
+# image, is filled by the build check below and is only read at run time
+# (a cached binding whose digest matches is loaded in place).
+ENV NARB_NATIVE_CACHE_DIR=/home/agent/.cache/narb
+
 # Fail the build rather than every episode if the bundled runtime is
-# missing or the sealed profile no longer composes or boots. The boot also
-# makes dsh unpack its native addons into /home/agent/.cache/pkg, which the
-# read-only, noexec-tmpfs agent container could not do at run time; the
-# populated cache ships in the image, owned by the agent user.
+# missing or the sealed profile no longer composes, boots, seals its requests
+# or resumes a session. The boot also makes dsh unpack its native addons into
+# /home/agent/.cache/pkg and $NARB_NATIVE_CACHE_DIR, which the read-only,
+# noexec-tmpfs agent container could not do at run time; the populated caches
+# ship in the image, owned by the agent user.
 COPY agent_runtime/deepseek/build_check.py /tmp/build_check.py
 RUN HOME=/home/agent python /tmp/build_check.py \
     && rm -f /tmp/build_check.py

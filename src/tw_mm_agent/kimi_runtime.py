@@ -455,6 +455,8 @@ def _media_log_rows(path: Path) -> list[dict[str, Any]]:
 
 def _media_cap_summary(path: Path, media: KimiMediaLedger) -> dict[str, Any]:
     rows = _media_log_rows(path)
+    recovery_rows = [row for row in rows if row.get("retrying")]
+    refusals = sum(bool(row.get("media_budget_refusal")) for row in rows)
     return {
         "item_limit": media.item_limit,
         "byte_budget": media.byte_cap,
@@ -466,6 +468,10 @@ def _media_cap_summary(path: Path, media: KimiMediaLedger) -> dict[str, Any]:
         "requests_capped": sum(1 for row in rows if row.get("stripped")),
         "max_images_sent": max((int(row.get("sent") or 0) for row in rows), default=0),
         "unparsed_requests": sum(1 for row in rows if row.get("unparsed")),
+        **({"media_budget_recoveries": len(recovery_rows),
+            "media_budget_refusals": refusals,
+            "media_budget_removed_images": sum(row.get("removed_images", 0) for row in recovery_rows)}
+           if refusals else {}),
     }
 
 
@@ -746,10 +752,14 @@ def run_kimi_agent(
     try:
         retry_attempt = 0
         host_failures = 0
+        pending_stripped_note = ""
         for turn_index in itertools.count():
             if max_turns and turns >= max_turns:
                 break
             check_unanswered_requests(turn_index, turns)
+            if pending_stripped_note:
+                turn_text += pending_stripped_note
+                pending_stripped_note = ""
             logged_requests = len(_media_log_rows(media_log)) if media.item_limit else 0
             sent_media = copy.deepcopy(media.state())
             try:
@@ -761,11 +771,33 @@ def run_kimi_agent(
                 # images the ledger here says, or the notes name the wrong
                 # steps.
                 new_rows = _media_log_rows(media_log)[logged_requests:]
-                expected = media.expected_request()
-                off = [
-                    row for row in new_rows
-                    if {"images": row.get("images"), "stripped": row.get("stripped")} != expected
-                ]
+                off = []
+                newly_stripped: set[int] = set()
+                for row in new_rows:
+                    newly_stripped.update(media.observe_cap(row))
+                    if row.get("retrying"):
+                        _append_jsonl(
+                            trace_path,
+                            {"event": "media_budget_recovery", "timestamp": time.time(),
+                             "turn": turn_index, "images_before": row.get("sent"),
+                             "removed_images": row.get("removed_images"),
+                             "attempt": row.get("size_retries", 0) + 1},
+                        )
+                        continue
+                    expected = media.expected_request()
+                    if {"images": row.get("images"), "stripped": row.get("stripped")} != expected:
+                        off.append(row)
+                if newly_stripped:
+                    gone = sorted(newly_stripped)
+                    pending_stripped_note = stripped_note(gone, media)
+                    _append_jsonl(
+                        trace_path,
+                        {"event": "media_stripped", "timestamp": time.time(),
+                         "turn": turn_index, "step": step_offset + steps, "stripped_steps": gone,
+                         "stripped_images_total": len(media.stripped),
+                         "images_total": len(media.sizes), "media_budget_recovery": True},
+                    )
+                sent_media = copy.deepcopy(media.state())
                 if off:
                     _append_jsonl(
                         trace_path,

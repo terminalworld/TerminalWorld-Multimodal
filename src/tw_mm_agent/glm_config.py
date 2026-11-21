@@ -44,6 +44,39 @@ DEFAULT_MODEL = "GLM-5.3-Flash"
 DEFAULT_BASE_URL = "https://api.z.ai/api/paas/v4"
 CHINA_BASE_URL = "https://open.bigmodel.cn/api/paas/v4"
 
+# Where the model requests go. ``zai``: Z.ai's (or BigModel's) own API, the
+# key in ZAI_API_KEY. ``mistral``: Mistral's La Plateforme, which serves GLM
+# under its own model ids and bills the Mistral key (MISTRAL_API_KEY); ZCode
+# still runs its own model (catalogue entry, reasoning levels, media budget)
+# and reaches Mistral through the loopback relay in
+# :mod:`tw_mm_agent.glm_mistral`, which renames the model on the wire.
+ZAI_ENDPOINT = "zai"
+MISTRAL_ENDPOINT = "mistral"
+ENDPOINTS = (ZAI_ENDPOINT, MISTRAL_ENDPOINT)
+MISTRAL_BASE_URL = "https://api.mistral.ai/v1"
+# Mistral's id (the run's model name and the wire model) -> the ZCode model it
+# is. Mistral lists zai-glm-5-3-flash with vision (2026-11-02); its other
+# zai-glm-* ids are text-only.
+MISTRAL_MODELS: dict[str, str] = {"zai-glm-5-3-flash": "GLM-5.3-Flash"}
+DEFAULT_MISTRAL_MODEL = "zai-glm-5-3-flash"
+
+
+def endpoint_for_model(model: str | None) -> str:
+    """The endpoint a model id implies: Mistral's ids are served only there."""
+    return MISTRAL_ENDPOINT if model in MISTRAL_MODELS else ZAI_ENDPOINT
+
+
+def zcode_model_for(endpoint: str, model: str) -> str:
+    """The ZCode model that runs for the requested ``model`` on ``endpoint``."""
+    if endpoint == MISTRAL_ENDPOINT:
+        try:
+            return MISTRAL_MODELS[model]
+        except KeyError:
+            raise ValueError(
+                f"model {model!r} is not one Mistral serves for ZCode; known: {sorted(MISTRAL_MODELS)}"
+            ) from None
+    return model
+
 # Every tool ZCode 0.16.9 registers (core/src/tool/handlers/index.ts and the
 # contracts' tool names). MCP tools (mcp__*) are removed by config.json.
 BUILTIN_TOOLS: tuple[str, ...] = (

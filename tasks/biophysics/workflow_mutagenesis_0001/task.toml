@@ -24,7 +24,6 @@ arbitrary_execution = false
 expected_artifacts = ["/workspace/artifacts/review.tsv"]
 [agent]
 timeout_sec = 7200.0
-max_actions = 250
 max_wait_ms = 10000
 tools = [
   "keystroke",

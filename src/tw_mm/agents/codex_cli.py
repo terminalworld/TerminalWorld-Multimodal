@@ -189,7 +189,7 @@ class CodexCliAdapter:
         image_builder: CodexAgentImageBuilder | None = None,
         rebuild_image: bool = False,
         remove_image_after_run: bool = False,
-        memory_limit: str = "4g",
+        memory_limit: str = "6g",
         pids_limit: int = 512,
         video_frame_budget: int = 64,
     ) -> None:

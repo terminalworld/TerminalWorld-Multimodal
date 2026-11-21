@@ -72,6 +72,9 @@ class GlmTurn:
     # The resident host died during the turn (not a model or ZCode error).
     transport_failure: bool = False
     transport: str = "exec"
+    turn_id: str | None = None
+    # Keep the payload: tool.updated covers both rejected and executed calls.
+    tool_updates: tuple[dict[str, Any], ...] = ()
 
     @property
     def status(self) -> str:
@@ -120,6 +123,8 @@ def parse_stream(
     failure: dict[str, Any] | None = None
     response: str | None = None
     session_id: str | None = None
+    turn_id: str | None = None
+    tool_updates: list[dict[str, Any]] = []
     tool_events: list[str] = []
     tool_counts: list[int] = []
     model_ids: list[str] = []
@@ -141,6 +146,8 @@ def parse_stream(
         if isinstance(event.get("sessionId"), str):
             session_id = event["sessionId"]
         payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
+        if isinstance(event.get("turnId"), str):
+            turn_id = event["turnId"]
         if kind == "result":
             result = event
             if isinstance(event.get("response"), str):
@@ -152,6 +159,7 @@ def parse_stream(
             response = payload["response"]
         elif kind.startswith("tool."):
             tool_events.append(kind)
+            tool_updates.append({"type": kind, "turn_id": event.get("turnId"), "payload": payload})
         elif kind == "session.updated":
             if isinstance(payload.get("toolCount"), int):
                 tool_counts.append(payload["toolCount"])
@@ -176,6 +184,8 @@ def parse_stream(
         thinking_text="".join(thoughts),
         stream_session_id=session_id,
         transport=transport,
+        turn_id=turn_id,
+        tool_updates=tuple(tool_updates),
     )
 
 

@@ -6,6 +6,7 @@ import subprocess
 from dataclasses import dataclass
 from typing import Any, Callable
 
+from tw_mm.keystrokes import NUL_KEYSTROKE_ERROR
 from tw_mm.tools.limits import (
     DEFAULT_TOOL_TIMEOUT_SECONDS,
     TOOL_SUBPROCESS_GRACE_SECONDS,
@@ -264,6 +265,16 @@ class RestrictedCliExecutor:
         return self._execute_argv(self._base_argv() + ["tools"])
 
     def execute(self, decision: AgentDecision) -> dict[str, Any]:
+        # The runtimes validate decisions before reaching this executor. Keep
+        # direct callers recoverable too, without attempting to spawn a CLI.
+        keys = decision.arguments.get("keys")
+        if decision.tool == "keystroke" and isinstance(keys, str) and "\x00" in keys:
+            return {
+                "ok": False,
+                "tool": decision.tool,
+                "error_type": "validation_error",
+                "error": NUL_KEYSTROKE_ERROR,
+            }
         arguments = decision.validated_arguments()
         timeout = timeout_for_tool(
             decision.tool,
