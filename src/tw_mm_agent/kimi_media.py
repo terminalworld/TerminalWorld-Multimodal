@@ -141,6 +141,26 @@ class KimiMediaLedger(MediaLedger):
             "stripped": sum(1 for index in carried if index in self.capped),
         }
 
+    def observe_cap(self, row: dict[str, Any]) -> list[int]:
+        """Mirror response-driven cuts made inside the Bedrock fetch preload.
+
+        The preload identifies each copy of a URL by digest and occurrence,
+        before either cap removes it. Kimi's own budget drops every copy of
+        a URL together, so these identities stay aligned with this ledger.
+        """
+        removed = set(row.get("newly_capped_ids") or [])
+        if not removed:
+            return []
+        copies: dict[str, int] = {}
+        for index, key in enumerate(self.keys):
+            copy = copies.get(key, 0)
+            copies[key] = copy + 1
+            if f"{key}#{copy}" in removed:
+                self.capped.add(index)
+        newly = self.capped - self.stripped
+        self.stripped.update(self.capped)
+        return sorted({self.steps[index] for index in newly})
+
     def state(self) -> dict[str, Any]:
         return {
             **super().state(),

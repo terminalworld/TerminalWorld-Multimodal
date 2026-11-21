@@ -19,22 +19,28 @@ from typing import Any
 
 import docker
 
-from tw_mm.agents.base import AgentCapabilities, AgentRunResult, AgentRunSpec
+from tw_mm.agents.base import (
+    SESSION_HOME_TMPFS_SIZE,
+    AgentCapabilities,
+    AgentRunResult,
+    AgentRunSpec,
+    session_mount,
+)
 
 
 AGENT_UID = 10001
 AGENT_GID = 10001
 # The harness home holds the composed profile, the JSONL session log and
-# the normalized copy of every image the model saw. A long visual episode
-# reaches hundreds of megabytes, hence the larger tmpfs than the other
-# vendors' state directories. Nothing else is writable: the native addons
+# the normalized copy of every image the model saw (the two the session
+# mirror copies from, and a resumed episode starts with). A long visual
+# episode reaches hundreds of megabytes, hence the session-sized tmpfs. Nothing else is writable: the native addons
 # the bundled dsh would otherwise unpack into ~/.cache/pkg on first load
 # are unpacked at image build time (see agent_runtime/deepseek/Dockerfile),
 # because Docker tmpfs mounts are noexec and the root is read-only.
 AGENT_TMPFS = {
     "/tmp": "rw,nosuid,nodev,size=1g,mode=1777",
     "/home/agent/.dsh": (
-        f"rw,nosuid,nodev,size=1g,uid={AGENT_UID},gid={AGENT_GID},mode=0700"
+        f"rw,nosuid,nodev,size={SESSION_HOME_TMPFS_SIZE},uid={AGENT_UID},gid={AGENT_GID},mode=0700"
     ),
 }
 
@@ -125,6 +131,8 @@ class DeepSeekAdapter:
     """Launch the DeepSeek Harness runtime in a restricted container."""
 
     provider = "deepseek"
+    # The runtime continues a saved session (tw_mm.orchestration.resume).
+    supports_resume = True
     capabilities = AgentCapabilities(
         native_video=False,
         frame_sequence=True,
@@ -143,7 +151,9 @@ class DeepSeekAdapter:
         image_builder: DeepSeekAgentImageBuilder | None = None,
         rebuild_image: bool = False,
         remove_image_after_run: bool = False,
-        memory_limit: str = "4g",
+        # The 4 GiB home tmpfs is charged to the container's memory, so the
+        # limit is the former 4 GiB plus the larger tmpfs.
+        memory_limit: str = "8g",
         pids_limit: int = 512,
         video_frame_budget: int = 64,
     ) -> None:
@@ -204,6 +214,9 @@ class DeepSeekAdapter:
 
         instruction_path = config_dir / "instruction.md"
         instruction_path.write_text(spec.instruction, encoding="utf-8")
+        resume_path = config_dir / "resume.md"
+        if spec.resume_note is not None:
+            resume_path.write_text(spec.resume_note, encoding="utf-8")
         result_path = result_dir / "agent_result.json"
         stdout_path = agent_dir / "container.log"
 
@@ -237,6 +250,8 @@ class DeepSeekAdapter:
             environment["TW_MM_DEEPSEEK_EFFORT"] = self.reasoning_effort
         if self.turn_timeout_seconds is not None:
             environment["TW_MM_DEEPSEEK_TURN_TIMEOUT"] = str(self.turn_timeout_seconds)
+        if spec.resume_note is not None:
+            environment["TW_MM_RESUME_FILE"] = "/run/tw-mm-config/resume.md"
 
         volumes: dict[str, dict[str, str]] = {
             str(config_dir.resolve()): {
@@ -255,6 +270,10 @@ class DeepSeekAdapter:
                 "bind": str(resolved),
                 "mode": "ro",
             }
+        # dsh keeps its session in the home tmpfs for the session mirror.
+        session_volumes, session_environment = session_mount(spec)
+        volumes.update(session_volumes)
+        environment.update(session_environment)
 
         started_at = time.time()
         try:

@@ -412,7 +412,9 @@ def run_grok_agent(
     allowed_egress = {(urlparse(base_url).hostname or "", urlparse(base_url).port or 443)}
     if media_item_limit > 0:
         cap = MediaCap(item_limit=media_item_limit, state_path=grok_home / MEDIA_STATE_FILENAME)
-        relay = MediaCapRelay(base_url, cap, grok_home / MEDIA_LOG_FILENAME).start()
+        relay = MediaCapRelay(
+            base_url, cap, grok_home / MEDIA_LOG_FILENAME, recover_input_too_long=True,
+        ).start()
         cap_log = MediaCapLog(grok_home / MEDIA_LOG_FILENAME)
         grok_base_url = relay.base_url
         allowed_egress = set()
@@ -448,6 +450,7 @@ def run_grok_agent(
         "max_request_bytes": max_request_bytes or DEFAULT_MAX_REQUEST_BYTES,
         "media_message_byte_budget": media.message_byte_budget,
         "media_item_limit": media_item_limit,
+        "media_input_length_recovery": cap is not None,
         "context_window": info.context_window,
         "grok_build_version_verified": GROK_BUILD_VERSION,
         "instructions": instructions,
@@ -491,6 +494,8 @@ def run_grok_agent(
                 cap_state = None
         mirror.sync({"steps": step_offset + steps, "media": media.state(), "media_cap": cap_state})
     pending_stripped_note = ""
+    media_budget_recoveries = 0
+    media_budget_removed_images = 0
 
     def _outcome(status: str, error: str | None = None) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -518,7 +523,11 @@ def run_grok_agent(
                 "cost_basis": f"bedrock_list_price_{BEDROCK_PRICES_DATE}",
                 "config": {k: v for k, v in run_config.items() if k != "instructions"},
                 "media": media.summary(),
-                "media_cap": cap.summary() if cap is not None else None,
+                "media_cap": ({**cap.summary(),
+                               **({"media_budget_recoveries": media_budget_recoveries,
+                                   "media_budget_removed_images": media_budget_removed_images}
+                                  if media_budget_recoveries else {})}
+                              if cap is not None else None),
             },
         }
         if error is not None:
@@ -542,7 +551,18 @@ def run_grok_agent(
             # What the turn's last request still carried after Grok's own cut
             # and the relay's; without the relay, Grok's log alone.
             budget_rows = budget_log.read_new(transport.session_id)
-            relay_rows = as_budget_rows(cap_log.read_new()) if cap_log is not None else []
+            raw_relay_rows = cap_log.read_new(include_retries=True) if cap_log is not None else []
+            for row in raw_relay_rows:
+                if row.get("media_budget_recovery"):
+                    media_budget_recoveries += 1
+                    media_budget_removed_images += row.get("removed_images", 0)
+                    _append_jsonl(
+                        trace_path,
+                        {"event": "media_budget_recovery", "timestamp": time.time(),
+                         "turn": turn_index, "images_before": row.get("sent"),
+                         "removed_images": row.get("removed_images"), "limit": row.get("limit")},
+                    )
+            relay_rows = as_budget_rows([row for row in raw_relay_rows if not row.get("retrying")])
             gone = media.observe(relay_rows or budget_rows)
             _sync_session()
             if gone:

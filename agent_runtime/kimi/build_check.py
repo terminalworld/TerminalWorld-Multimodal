@@ -205,9 +205,13 @@ def check_bedrock(root: Path, base_url: str, image: Path) -> int:
         assert all(any(t in text for text in texts) for t, _ in plan[:step]), (step, texts)
     transport.close()
     rows = [json.loads(line) for line in (home / MEDIA_LOG_FILENAME).read_text(encoding="utf-8").splitlines()]
-    assert rows == [{"images": 1, "stripped": 0, "sent": 1}, {"images": 7, "stripped": 0, "sent": 7},
-                    {"images": 127, "stripped": 42, "sent": 85}, {"images": 124, "stripped": 35, "sent": 89},
-                    {"images": 124, "stripped": 35, "sent": 89}], rows
+    counts = [{key: row[key] for key in ("images", "stripped", "sent")} for row in rows]
+    assert counts == [{"images": 1, "stripped": 0, "sent": 1}, {"images": 7, "stripped": 0, "sent": 7},
+                      {"images": 127, "stripped": 42, "sent": 85}, {"images": 124, "stripped": 35, "sent": 89},
+                      {"images": 124, "stripped": 35, "sent": 89}], rows
+    assert all(row["status"] == 200 and row["size_retries"] == 0
+               and not row.get("retrying") for row in rows), rows
+    assert [len(row["newly_capped_ids"]) for row in rows] == [0, 0, 42, 0, 0], rows
     body = chats[0]["body"]
     assert body["model"] == BEDROCK_DEFAULT_MODEL, body["model"]
     for field in ("tools", "functions", "tool_choice", "thinking", "max_completion_tokens"):

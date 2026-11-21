@@ -22,7 +22,9 @@ from urllib.parse import urlparse
 
 import docker
 
-from tw_mm.agents.base import AgentCapabilities, AgentRunResult, AgentRunSpec, session_mount
+from tw_mm.agents.base import (
+    SESSION_HOME_TMPFS_SIZE, AgentCapabilities, AgentRunResult, AgentRunSpec, session_mount,
+)
 from tw_mm_agent.grok_config import API_BACKENDS, BEDROCK_MODELS
 from tw_mm_agent.grok_config import DEFAULT_MODEL as GROK_DEFAULT_MODEL
 
@@ -37,7 +39,7 @@ DEFAULT_MODEL = GROK_DEFAULT_MODEL
 AGENT_TMPFS = {
     "/tmp": "rw,nosuid,nodev,size=1g,mode=1777",
     "/home/agent": (
-        f"rw,nosuid,nodev,size=2g,uid={AGENT_UID},gid={AGENT_GID},mode=0700"
+        f"rw,nosuid,nodev,size={SESSION_HOME_TMPFS_SIZE},uid={AGENT_UID},gid={AGENT_GID},mode=0700"
     ),
     "/workspace": (
         f"rw,nosuid,nodev,size=16m,uid={AGENT_UID},gid={AGENT_GID},mode=0700"
@@ -152,9 +154,9 @@ class GrokAdapter:
         image_builder: GrokAgentImageBuilder | None = None,
         rebuild_image: bool = False,
         remove_image_after_run: bool = False,
-        # The 2 GiB home tmpfs is charged to the container's memory, so the
+        # The 4 GiB home tmpfs is charged to the container's memory, so the
         # limit is the Kimi container's 4 GiB plus the larger tmpfs.
-        memory_limit: str = "6g",
+        memory_limit: str = "8g",
         pids_limit: int = 512,
     ) -> None:
         # Resolved here rather than in the container so the run directory and

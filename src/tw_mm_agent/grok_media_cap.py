@@ -28,6 +28,12 @@ on to Bedrock over HTTPS unchanged otherwise.
    reports Bedrock's own measurement; the relay lowers the item limit to what
    fits ``SIZE_TARGET_FRACTION`` of the stated limit at the measured average
    per image, cuts, and sends the request again. The lower limit stays.
+3. **Refusal recovery (Grok opt-in only).** For ``Input is too long`` or
+   an explicit processed-media-budget refusal, remove the oldest quarter of the images still
+   sent and retry, preserving the newest image-bearing message in full.
+   The lowered count and removed identities persist. This shares the same
+   three-retry ceiling with measured-size recovery and makes no claim to
+   measure Bedrock's processed MiB. Other relay users leave this disabled.
 
 An image left out once stays out, and the set is kept in ``state_path``
 across grok restarts. Kimi keys an image by its data URL and the number of
@@ -38,6 +44,10 @@ image in place with its note, so an image is keyed by its message (the
 message's first text), its position in the message and its data URL. Each model request's counts are appended
 to ``log_path``; the runtime reads them after every turn and names the steps
 whose images the model no longer sees, as it does for Grok's own cut.
+
+Mistral Vibe uses the same relay (``mistral_runtime``): Mistral's API refuses a
+request carrying more than 100 images in all, and Vibe sends every earlier
+image again with each request.
 """
 
 from __future__ import annotations
@@ -51,7 +61,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import urlparse
 
 from tw_mm_agent.claude_media import MEDIA_ITEM_SLACK
@@ -195,6 +205,29 @@ class MediaCap:
             self._save()
         return True
 
+    def shrink_for_input_length(self, body: dict[str, Any]) -> bool:
+        """Drop a quarter of remaining images, protecting the newest image message.
+
+        Grok-only recovery for Bedrock's size refusal without measurements.
+        ``body`` must be the original request, before ``apply`` removed parts:
+        image identities include their original position within each message.
+        No image bytes, text, reasoning, or tool decisions are rewritten.
+        """
+        parts = image_parts(body)
+        if not parts:
+            return False
+        newest = parts[-1][0]
+        with self._lock:
+            remaining = [(container, key) for container, _, key in parts if key not in self.capped]
+            older = [key for container, key in remaining if container is not newest]
+            if not older:
+                return False
+            drop = min(len(older), (len(remaining) + 3) // 4)
+            self.capped.update(older[:drop])
+            self.size_limit = min(self.limit, len(remaining) - drop)
+            self._save()
+        return True
+
     def summary(self) -> dict[str, Any]:
         return {"item_limit": self.item_limit, "size_limit": self.size_limit,
                 "slack": self.slack, "capped_images": len(self.capped)}
@@ -222,6 +255,11 @@ class MediaCap:
             pass
 
 
+def tool_choice_side_request(body: dict[str, Any]) -> bool:
+    """Grok's session-title side request names its tool; the model's turns do not."""
+    return body.get("tool_choice") is not None
+
+
 def size_refusal(text: str) -> tuple[float, int, float] | None:
     """Bedrock's processed-size measurement from a refusal, if it is one."""
     match = _MEDIA_SIZE_ERROR.search(text)
@@ -230,16 +268,58 @@ def size_refusal(text: str) -> tuple[float, int, float] | None:
     return float(match.group(1)), int(match.group(2)), float(match.group(3))
 
 
+def input_length_refusal(text: str) -> bool:
+    """Only the observed Bedrock error, not arbitrary 400/context/auth errors."""
+    try:
+        error = json.loads(text).get("error")
+    except (ValueError, AttributeError):
+        return False
+    if not isinstance(error, dict):
+        return False
+    message = error.get("message")
+    return isinstance(message, str) and message.strip().lower().rstrip(".") == "input is too long"
+
+
+def media_budget_refusal(text: str) -> bool:
+    """Only explicit Bedrock media-budget errors, not arbitrary HTTP 400s."""
+    try:
+        error = json.loads(text).get("error")
+    except (ValueError, AttributeError):
+        return False
+    if not isinstance(error, dict) or not isinstance(error.get("message"), str):
+        return False
+    message = error["message"].strip().lower().rstrip(".")
+    return (message == "media inputs exceed the encoded media budget after processing"
+            or _MEDIA_SIZE_ERROR.search(message) is not None)
+
+
 class MediaCapRelay:
     """A loopback HTTP endpoint that caps each request's images and forwards it."""
 
-    def __init__(self, upstream_base_url: str, cap: MediaCap, log_path: Path) -> None:
+    def __init__(
+        self,
+        upstream_base_url: str,
+        cap: MediaCap,
+        log_path: Path,
+        *,
+        side_request: Callable[[dict[str, Any]], bool] = tool_choice_side_request,
+        rewrite_request: Callable[[dict[str, Any]], None] | None = None,
+        recover_input_too_long: bool = False,
+    ) -> None:
         parsed = urlparse(upstream_base_url)
         if parsed.scheme not in ("https", "http") or not parsed.hostname:
             raise ValueError(f"upstream must be an http(s) URL, got {upstream_base_url!r}")
         self.upstream = parsed
         self.cap = cap
         self.log_path = log_path
+        # Requests that are not the model's turns: logged, but not read as turns.
+        self.side_request = side_request
+        # Applied to every request body before the cut (Mistral: tool_choice).
+        # Without it a request goes on byte for byte unless the cut changes it.
+        self.rewrite_request = rewrite_request
+        # Explicitly enabled by Grok only; shared users (Mistral) keep their
+        # existing request/error handling, including processed-size recovery.
+        self.recover_input_too_long = recover_input_too_long
         self._log_lock = threading.Lock()
         relay = self
 
@@ -261,7 +341,7 @@ class MediaCapRelay:
 
     @property
     def base_url(self) -> str:
-        """The URL grok is configured with: the upstream's path on the relay."""
+        """The URL the harness is configured with: the upstream's path on the relay."""
         return f"http://127.0.0.1:{self.port}{self.upstream.path.rstrip('/')}"
 
     def start(self) -> "MediaCapRelay":
@@ -298,9 +378,8 @@ class MediaCapRelay:
         headers = {name: value for name, value in client.headers.items() if name.lower() not in _HOP_BY_HOP}
         headers["Host"] = self.upstream.netloc
         headers["Accept-Encoding"] = "identity"
-        # The session-title side request names its tool; the runtime counts
-        # only the model's turns.
-        side = is_json and parsed.get("tool_choice") is not None
+        # A side request (Grok's session title) is not one of the model's turns.
+        side = is_json and self.side_request(parsed)
         attempt = 0
         while True:
             counts: dict[str, int] | None = None
@@ -309,8 +388,10 @@ class MediaCapRelay:
             if is_json:
                 # Every attempt cuts the request as grok sent it.
                 body = json.loads(raw)
+                if self.rewrite_request is not None:
+                    self.rewrite_request(body)
                 changed, counts = self.cap.apply(body)
-                if changed:
+                if changed or self.rewrite_request is not None:
                     payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
             connection = self._connection()
             try:
@@ -325,8 +406,18 @@ class MediaCapRelay:
             refusal = None
             if response.status == 400 and body is not None and attempt < MAX_SIZE_RETRIES:
                 error_body = response.read()
-                refusal = size_refusal(error_body.decode("utf-8", "replace"))
-                if refusal is None or not self.cap.shrink_for_size(*refusal):
+                error_text = error_body.decode("utf-8", "replace")
+                refusal = size_refusal(error_text)
+                input_length = self.recover_input_too_long and not side and input_length_refusal(error_text)
+                media_budget = self.recover_input_too_long and not side and media_budget_refusal(error_text)
+                before_cut = len(self.cap.capped)
+                if media_budget or input_length:
+                    shrunk = self.cap.shrink_for_input_length(parsed)
+                elif refusal is not None:
+                    shrunk = self.cap.shrink_for_size(*refusal)
+                else:
+                    shrunk = False
+                if not shrunk:
                     connection.close()
                     if counts is not None:
                         self._record({**counts, "side": side, "status": 400, "size_retries": attempt,
@@ -335,7 +426,11 @@ class MediaCapRelay:
                     return
                 connection.close()
                 if counts is not None:
-                    self._record({**counts, "side": side, "status": 400, "size_refusal": list(refusal),
+                    recovery = ({"media_budget_recovery": True} if media_budget else
+                                {"input_length_recovery": True} if input_length else
+                                {"size_refusal": list(refusal)})
+                    self._record({**counts, "side": side, "status": 400, **recovery,
+                                  "removed_images": len(self.cap.capped) - before_cut,
                                   "limit": self.cap.limit, "retrying": True})
                 attempt += 1
                 continue
@@ -386,7 +481,7 @@ class MediaCapLog:
         self.path = path
         self.offset = 0
 
-    def read_new(self) -> list[dict[str, Any]]:
+    def read_new(self, *, include_retries: bool = False) -> list[dict[str, Any]]:
         try:
             with self.path.open("rb") as handle:
                 handle.seek(self.offset)
@@ -403,7 +498,8 @@ class MediaCapLog:
                 row = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            if isinstance(row, dict) and not row.get("side") and not row.get("retrying"):
+            if (isinstance(row, dict) and not row.get("side")
+                    and (include_retries or not row.get("retrying"))):
                 rows.append(row)
         return rows
 

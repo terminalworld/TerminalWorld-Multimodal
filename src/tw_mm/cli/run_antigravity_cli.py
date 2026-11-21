@@ -31,7 +31,7 @@ from tw_mm.cli.resume_args import add_resume_arguments, resume_runner_kwargs
 from tw_mm.orchestration import EpisodeRunner
 from tw_mm.orchestration.resume import ResumeError
 from tw_mm.task import TerminalWorldTask
-from tw_mm_agent.antigravity_cli_config import DEFAULT_MODEL, EFFORT_LEVELS
+from tw_mm_agent.antigravity_cli_config import DEFAULT_MODEL, DEFAULT_TRANSPORT, EFFORT_LEVELS, TRANSPORTS
 from tw_mm_agent.antigravity_cli_runtime import (
     DEFAULT_MIN_REMAINING_PERCENT,
     DEFAULT_QUOTA_CHECK_SECONDS,
@@ -59,6 +59,17 @@ def build_parser() -> argparse.ArgumentParser:
         default=os.environ.get("TW_MM_AGY_EFFORT") or None,
         choices=EFFORT_LEVELS,
         help="agy --effort (or TW_MM_AGY_EFFORT). Omit for the model's own level.",
+    )
+    parser.add_argument(
+        "--transport",
+        default=os.environ.get("TW_MM_AGY_TRANSPORT") or DEFAULT_TRANSPORT,
+        choices=TRANSPORTS,
+        help=(
+            "How the runtime talks to agy (or TW_MM_AGY_TRANSPORT). 'acp' (default): "
+            "`agy acp`, each turn one prompt with its images inline, ended after one "
+            "model call. 'stream-json': print mode, text on stdin and images injected "
+            "by a PreInvocation hook (the route of the Gemini 4 Argon runs before 2026-11-20)."
+        ),
     )
     parser.add_argument(
         "--login-file",
@@ -175,6 +186,7 @@ def main(argv: list[str] | None = None) -> int:
             login_file=args.login_file,
             model=args.model,
             effort=args.effort,
+            transport=args.transport,
             min_remaining_percent=args.min_remaining_percent,
             quota_check_seconds=args.quota_check_seconds,
             turn_timeout_seconds=args.turn_timeout_seconds,

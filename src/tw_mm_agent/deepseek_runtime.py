@@ -29,14 +29,15 @@ Three properties of that SDK make the shared protocol work unchanged:
   send; the request simply carries no tools).
 
 What the SDK does not offer is a JSON-schema response format. Every turn's
-text is therefore parsed by :func:`tw_mm_agent.protocol.parse_decision`,
-and an unparsable reply is answered with the shared validation prompt, the
-same fallback the other runtimes take when structured output is missing.
+text goes through the shared JSON parser followed by a DeepSeek-only DSML
+fallback. Both produce the same validated decision; an unrecoverable reply
+is answered with the unchanged shared validation prompt.
 """
 
 from __future__ import annotations
 
 import base64
+import dataclasses
 import hashlib
 import itertools
 import json
@@ -53,16 +54,20 @@ from typing import Any, Callable
 from tw_mm_agent.bridge import ObservationBridge, result_for_model
 from tw_mm_agent.cli_executor import RestrictedCliExecutor
 from tw_mm_agent.deepseek_inputs import observation_content, text_block
+from tw_mm_agent.deepseek_protocol import parse_deepseek_decision
 from tw_mm_agent.deepseek_profile import (
     DEFAULT_MODEL,
-    HARNESS_DEFAULT_MAX_IMAGES_PER_MESSAGE,
+    HARNESS_IMAGES_PER_MESSAGE,
+    HARNESS_VERSION,
     model_supports_images,
     render_profile_patch,
 )
 from tw_mm_agent.deepseek_prompts import DEEPSEEK_INSTRUCTIONS, instructions_with_schema
+from tw_mm_agent.grok_media_cap import count_rejection, count_rejection_note
 from tw_mm_agent.prompts import (
     compose_agent_instructions,
     initial_prompt,
+    load_resume_note,
     tool_result_prompt,
     validation_error_prompt,
 )
@@ -73,7 +78,14 @@ from tw_mm_agent.protocol import (
     check_unanswered_requests,
     decision_output_schema,
     invalid_response_fields,
-    parse_decision,
+)
+from tw_mm_agent.session_store import (
+    Locate,
+    TreeMirror,
+    load_manifest,
+    restore_tree,
+    resuming_session,
+    session_directory,
 )
 
 
@@ -391,6 +403,36 @@ def run_turn_with_timeout(
     return outcome["result"]
 
 
+def dsh_session_paths(session_id: str) -> Locate:
+    """Where dsh keeps one session under its home, for the session mirror.
+
+    ``sessions/<working-directory slug>/<session id>/session.v<N>.jsonl`` is
+    the session's append-only event log (its ``session.lock`` is left behind:
+    it belongs to the process that held the session), and
+    ``attachments/v1/objects/`` holds the normalized copy of every image the
+    log names by content hash. ``Session.resume_session`` rebuilds the
+    conversation from these two alone in a fresh home (checked at image
+    build); the composed profile, the patch and everything holding the key
+    are written afresh and never copied. The working directory is always
+    ``/workspace``, so the slug is the same in every episode's container.
+    """
+
+    def locate(home: Path) -> list[Path]:
+        if not session_id:
+            return []
+        found = sorted(
+            path
+            for path in (home / "sessions").glob(f"*/{session_id}/session.v*.jsonl")
+            if path.is_file()
+        )
+        objects = home / "attachments" / "v1" / "objects"
+        if objects.is_dir():
+            found.append(objects)
+        return found
+
+    return locate
+
+
 def _sdk_version() -> str | None:
     try:
         from importlib import metadata as _metadata
@@ -432,12 +474,11 @@ def run_deepseek_agent() -> dict[str, Any]:
     # calls finish.
     step_limit = max_steps if max_steps > 0 else None
     video_delivery = os.environ.get("TW_MM_VIDEO_DELIVERY", "frames")
-    video_frame_budget = int(os.environ.get("TW_MM_VIDEO_FRAME_BUDGET", "64"))
-    # One turn carries at most one observation, so the store's ceiling only
-    # has to admit a full frame budget; never lower it below its own default.
-    max_images_per_message = max(
-        video_frame_budget, HARNESS_DEFAULT_MAX_IMAGES_PER_MESSAGE
-    )
+    frame_budget_setting = int(os.environ.get("TW_MM_VIDEO_FRAME_BUDGET", "64"))
+    # The attachment store refuses a prompt with more images than its own
+    # per-message limit, which is left as DeepSeek ships it; one turn carries
+    # one observation, so a clip is sampled down to fit it.
+    video_frame_budget = min(frame_budget_setting, HARNESS_IMAGES_PER_MESSAGE)
     artifact_roots = tuple(
         Path(path)
         for path in json.loads(_required_environment("TW_MM_ARTIFACT_ROOTS"))
@@ -510,11 +551,30 @@ def run_deepseek_agent() -> dict[str, Any]:
         system_prompt=system_prompt,
         model=model,
         vision=vision,
-        max_images_per_message=max_images_per_message,
     )
     patch_path.write_text(patch_text, encoding="utf-8")
 
-    session_id = f"tw-mm-{uuid.uuid4().hex}"
+    # A session directory means the conversation is mirrored for a possible
+    # resume (session_store). Resuming one puts the saved session log and
+    # its images back under this home before the harness starts, and the
+    # harness then reopens that session instead of creating one.
+    note = load_resume_note()
+    session_dir = session_directory()
+    mirror: TreeMirror | None = None
+    step_offset = 0
+    resumed_session_id: str | None = None
+    if session_dir is not None and resuming_session():
+        saved = load_manifest(session_dir) or {}
+        manifest, mirror = restore_tree(
+            session_dir,
+            dsh_home,
+            provider="deepseek",
+            locate=dsh_session_paths(str(saved.get("conversation_id") or "")),
+        )
+        resumed_session_id = str(manifest["conversation_id"])
+        step_offset = int(manifest.get("steps") or 0)
+
+    session_id = resumed_session_id or f"tw-mm-{uuid.uuid4().hex}"
     run_config: dict[str, Any] = {
         "provider": PROVIDER,
         "model": model,
@@ -532,13 +592,16 @@ def run_deepseek_agent() -> dict[str, Any]:
         "max_steps": max_steps,
         "video_delivery": video_delivery,
         "video_frame_budget": video_frame_budget,
-        "max_images_per_message": max_images_per_message,
+        "video_frame_budget_setting": frame_budget_setting,
+        "images_per_message": HARNESS_IMAGES_PER_MESSAGE,
+        "resumed_session": resumed_session_id is not None,
         "system_prompt_sha256": hashlib.sha256(
             system_prompt.encode("utf-8")
         ).hexdigest(),
         "system_prompt": system_prompt,
         "output_schema": output_schema,
         "deepseek_harness_sdk_version": _sdk_version(),
+        "deepseek_harness_version_verified": HARNESS_VERSION,
     }
     _append_jsonl(
         trace_path,
@@ -552,9 +615,30 @@ def run_deepseek_agent() -> dict[str, Any]:
     last_response: str | None = None
     usage: dict[str, Any] | None = None
     usage_totals: dict[str, int] = {}
-    turn_input: list[dict[str, Any]] = [
-        text_block(initial_prompt(task_id, instruction, available_tools))
-    ]
+    if resumed_session_id is not None:
+        # The model keeps its whole history; the controller's note is the
+        # next thing it reads.
+        turn_input: list[dict[str, Any]] = [text_block(note or "")]
+    else:
+        turn_input = [
+            text_block(
+                initial_prompt(task_id, instruction, available_tools, resume_note=note)
+            )
+        ]
+
+    def _sync_session() -> None:
+        nonlocal mirror
+        if session_dir is None:
+            return
+        if mirror is None:
+            mirror = TreeMirror(
+                session_dir,
+                provider="deepseek",
+                conversation_id=session_id,
+                home=dsh_home,
+                locate=dsh_session_paths(session_id),
+            )
+        mirror.sync({"steps": step_offset + steps})
 
     def _outcome(status: str, error: str | None = None) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -607,9 +691,16 @@ def run_deepseek_agent() -> dict[str, Any]:
                 "event": "harness_started",
                 "timestamp": time.time(),
                 "session_id": session_id,
+                "resumed_session": resumed_session_id is not None,
             },
         )
-        session = harness.start_session(session_id)
+        if resumed_session_id is not None:
+            # Restores the persisted history without sending anything; a
+            # missing or unreadable session raises rather than starting a
+            # new one.
+            session = harness.resume_session(session_id)
+        else:
+            session = harness.start_session(session_id)
         retry_deadline: float | None = None
         retry_attempt = 0
 
@@ -662,6 +753,7 @@ def run_deepseek_agent() -> dict[str, Any]:
                 result,
                 duration_seconds=time.time() - turn_started,
             )
+            _sync_session()
             last_response = summary.final_response
             if summary.usage is not None:
                 usage = summary.usage
@@ -752,9 +844,8 @@ def run_deepseek_agent() -> dict[str, Any]:
             retry_attempt = 0
 
             try:
-                # Lenient: dsh does not enforce a response schema either, so
-                # a decision wrapped in prose is recovered rather than retried.
-                decision = parse_decision(summary.final_response, lenient=True)
+                parsed = parse_deepseek_decision(summary.final_response)
+                decision = parsed.decision
                 validated_arguments = decision.validated_arguments()
             except Exception as exc:
                 turns += 1
@@ -771,6 +862,20 @@ def run_deepseek_agent() -> dict[str, Any]:
                 turn_input = [text_block(validation_error_prompt(str(exc)))]
                 continue
 
+            if parsed.source == "dsml":
+                _append_jsonl(
+                    trace_path,
+                    {
+                        "event": "decision_recovered",
+                        "timestamp": time.time(),
+                        "turn": turn_index,
+                        "source": parsed.source,
+                        "repairs": list(parsed.repairs),
+                        "additional_calls_ignored": parsed.additional_calls_ignored,
+                        "tool": decision.tool,
+                        "arguments": validated_arguments,
+                    },
+                )
             result = executor.execute(decision)
             steps += 1
             turns += 1
@@ -809,12 +914,35 @@ def run_deepseek_agent() -> dict[str, Any]:
                         "delivery": observation.delivery,
                     },
                 )
+            # The attachment store refuses a prompt with more images than its
+            # per-message limit (last_k_frames with a large k, say): such an
+            # observation goes out without its images and says why, as it does
+            # for every agent whose harness has a per-message limit.
+            count_refused = count_rejection(
+                [attachment.path for attachment in observation.image_attachments],
+                HARNESS_IMAGES_PER_MESSAGE,
+            )
+            if count_refused is not None:
+                observation = dataclasses.replace(observation, image_attachments=())
+                _append_jsonl(
+                    trace_path,
+                    {
+                        "event": "observation_rejected",
+                        "timestamp": time.time(),
+                        "turn": turn_index,
+                        "step": steps,
+                        "tool": decision.tool,
+                        **count_refused,
+                    },
+                )
             prompt = tool_result_prompt(
                 tool_name=decision.tool,
                 result=result_for_model(result, observation.delivery),
                 attached_images=len(observation.image_attachments),
                 delivery=observation.delivery,
             )
+            if count_refused is not None:
+                prompt += count_rejection_note(count_refused)
             turn_input = observation_content(prompt, observation)
     except Exception as exc:
         # The transport can fail at any turn -- an expired key, a hung turn,
@@ -836,6 +964,13 @@ def run_deepseek_agent() -> dict[str, Any]:
         try:
             harness.close()
         except Exception:
+            pass
+        # dsh appends the end of a turn to its log a moment after the turn
+        # returns, and closing flushes it; this catches what the last sync
+        # missed, including a turn the episode's end cut short.
+        try:
+            _sync_session()
+        except OSError:
             pass
 
     return _outcome(

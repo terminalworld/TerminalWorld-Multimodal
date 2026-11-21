@@ -139,8 +139,10 @@ def assert_run_spec_is_safe(
 # Where an adapter mounts run_dir/agent/session for the runtime's session
 # mirror (tw_mm_agent.session_store), and how large the CLI's own tmpfs home
 # may grow while it keeps the transcript the mirror copies from.
+# The 2 -> 4 GiB expansion also raises each session adapter's default memory
+# limit by 2 GiB: tmpfs pages count against that limit.
 CONTAINER_SESSION_DIR = "/run/tw-mm-session"
-SESSION_HOME_TMPFS_SIZE = "2g"
+SESSION_HOME_TMPFS_SIZE = "4g"
 
 
 def session_mount(spec: "AgentRunSpec") -> tuple[dict[str, dict[str, str]], dict[str, str]]:

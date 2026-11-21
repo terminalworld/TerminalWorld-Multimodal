@@ -5,6 +5,13 @@ from dataclasses import dataclass
 from typing import Literal
 
 
+NUL_KEYSTROKE_ERROR = (
+    "NUL characters (U+0000) are not allowed in keystrokes. "
+    "No keys were sent. Use a supported key token (for example <C- > "
+    "for Ctrl+Space) or choose a different action, and generate a new request."
+)
+
+
 @dataclass(frozen=True)
 class KeyEvent:
     kind: Literal["text", "key"]
@@ -134,6 +141,11 @@ def normalize_key_token(token: str) -> str:
 
 
 def parse_keystrokes(keys: str) -> list[KeyEvent]:
+    # Reject the whole sequence before a valid prefix can reach the terminal.
+    # A NUL cannot be passed as a subprocess argument by the restricted CLI.
+    if "\x00" in keys:
+        raise ValueError(NUL_KEYSTROKE_ERROR)
+
     events: list[KeyEvent] = []
     buffer: list[str] = []
     index = 0

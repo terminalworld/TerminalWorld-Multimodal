@@ -159,7 +159,7 @@ class MiniMaxAdapter:
         remove_image_after_run: bool = False,
         # The home tmpfs is charged to the container's memory: the 4 GiB this
         # adapter had with a 1 GiB home, plus the larger home.
-        memory_limit: str = "5g",
+        memory_limit: str = "7g",
         pids_limit: int = 512,
     ) -> None:
         if not api_key:

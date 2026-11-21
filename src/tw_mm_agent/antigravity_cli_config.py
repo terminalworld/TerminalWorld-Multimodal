@@ -4,7 +4,7 @@
 (Ultra) instead of an API key, so an episode spends the plan's quota. The
 runtime drives one headless ``agy`` process per episode
 (:mod:`tw_mm_agent.antigravity_cli_runtime`); this module holds everything
-that process is configured with, checked against ``agy`` 1.4.8:
+that process is configured with, checked against ``agy`` 1.5.13:
 
 * A markdown custom agent in the workspace (``.agents/agents/tw-mm.md``) whose
   body is the whole system prompt. ``excludeDefaultComponents`` drops agy's
@@ -44,11 +44,20 @@ from typing import Any
 # The release whose behaviour this module was checked against, and its
 # sha256: the host's agy updates itself, so the image is built from a binary
 # that matches these or not at all.
-AGY_VERSION = "1.4.8"
-AGY_SHA256 = "70b1d27f1812f5ebccc8f13daf2209112447413437dd1ab6d87c58b8a04fe35b"
+AGY_VERSION = "1.5.13"
+AGY_SHA256 = "c3fd2c848abf88a243936f33e25bf5970802a7651840b5199318fcd8eb3fdb65"
 
 AGENT_NAME = "tw-mm"
 DEFAULT_MODEL = "gemini-4-argon-high"
+
+# How the runtime talks to agy (TW_MM_AGY_TRANSPORT, --transport):
+# "acp" drives ``agy acp`` (antigravity_cli_acp), whose prompts carry the
+# turn's images inline and whose turns the runtime ends after one model call;
+# "stream-json" drives print mode (antigravity_cli_transport), text-only on
+# stdin, with the images injected by the PreInvocation hook. Every model,
+# Gemini or not, runs over ACP unless told otherwise.
+TRANSPORTS = ("acp", "stream-json")
+DEFAULT_TRANSPORT = "acp"
 # agy --effort; the Gemini model ids already name a thinking level.
 EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")
 
@@ -211,6 +220,16 @@ def build_command(
     # Print mode reads its turns from stdin; the prompt argument stays empty.
     command.append("-p=")
     return command
+
+
+def build_acp_command(cli: str) -> list[str]:
+    """The ``agy acp`` command line for one episode's session.
+
+    The model, its thinking level and the conversation to resume are chosen
+    over the protocol (``session/set_model``, ``session/set_config_option``,
+    ``session/resume``), not on the command line.
+    """
+    return [cli, "acp", "--agent", AGENT_NAME, "--disable-telemetry"]
 
 
 # Families agy groups its plan quota by, keyed on the model id's prefix.
