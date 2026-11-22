@@ -1,6 +1,7 @@
 {
-  "image": "tw-science-workflow-five:sha-bb0d1fb6f56997b6",
-  "image_id": "sha256:bb0d1fb6f56997b63459fb1c7e72485a51535ee4b797315fbb6cbfb472f00775",
+  "image": "tw-science-workflow-five:sha-a51fe64e6597e81b",
+  "image_id": "sha256:a51fe64e6597e81bf40670f97dba4bbcf8412223bf05313290aa56023e1eb90d",
+  "registry_ref": "docker.io/anon261122/tw-science-workflow-five@sha256:0fea36f359de30f7b20a088eb6d2be46ef1a28bf53aaee97ebd7cc720a33c08e",
   "parent_images": {
     "termal_conserved_columns_pfam_0009": {
       "image_id": "sha256:9103e3c8f6b57d1516cf86eaeb500da66e7c356735e088b045444ff2546a1044",
@@ -67,7 +68,7 @@
   "extension_parents": {
     "tw-task-salti_premature_stop_clinvar_0006:latest": "sha256:14c72cfad4017d946dba3d169e0f268b54a7a0056c6a894273d868d34f328a28",
     "tw-task-pvtui_shape_census_0007:latest": "sha256:f4b290143945a7c1c01bc1f7099f6bcb1e92b971e7cd275ba2b97047265c448c",
-    "tw-science-workflow-tools:sha-a85791af98910b4e": "sha256:a85791af98910b4ea230db52b6c531e1982382f0b0d3592fc547c28006a5364e"
+    "tw-science-workflow-tools:sha-fe6e9fee4bbe2925": "sha256:fe6e9fee4bbe292585ac8e471461dbe1203d0c2e491d78009a24553637fd89bb"
   },
   "extension_dockerfile_sha256": "6273d365f4c7b6ac1a76f5c4364c7564b6226ccd664f61065f4bfe6dbbd3108d"
 }

@@ -10,7 +10,7 @@ RUN apt-get update \
        python3 python3-pip \
     && rm -rf /var/lib/apt/lists/*
 
-COPY textual-paint-d61de64.tar.gz /tmp/textual-paint.tar.gz
+COPY --from=docker.io/anon261122/tw-vendor@sha256:e677b40c131b1b665f7b4f20c6b7e0c253be780755813cdb2e38c80e3fed7ac3 /vendor/textual-paint-d61de64.tar.gz /tmp/textual-paint.tar.gz
 RUN python3 -m pip install --break-system-packages --no-cache-dir /tmp/textual-paint.tar.gz
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \

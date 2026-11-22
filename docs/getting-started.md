@@ -35,10 +35,10 @@ Docker access and start a new login session:
 sudo usermod -aG docker "$USER"
 ```
 
-## 2. Clone, create a virtual environment, and install
+## 2. Get the code, create a virtual environment, and install
 
 ```bash
-git clone https://github.com/terminalworld/TerminalWorld-Multimodal.git
+# Unpack the code archive, then enter its root directory.
 cd TerminalWorld-Multimodal
 
 python3 -m venv .venv

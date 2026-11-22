@@ -1,6 +1,6 @@
 """Validated contracts for the rendered text-grid observation channel.
 
-Ported from TerminalWorld-TUI-Dev's ``models.py``: only the screen-state
+Ported from the upstream TUI suite's ``models.py``: only the screen-state
 models survive, since the recording pipeline they also served stays in the
 legacy repository. The camelCase JSON alias contract is kept so grid
 observations serialize exactly as the TUI packs' trajectories did.

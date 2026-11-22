@@ -392,7 +392,7 @@ class TerminalWorldVisualEnv:
     def _isolation_run_kwargs(self) -> dict[str, Any]:
         """Docker run options that keep the task container inside its box.
 
-        ``strict`` mirrors the hardened launch path of TerminalWorld-TUI-Dev:
+        ``strict`` mirrors the hardened launch path of the upstream TUI suite:
         the container starts as the image's unprivileged ``USER`` with every
         capability dropped and no privilege escalation. The visual stack needs
         no capability at all once it is not root.

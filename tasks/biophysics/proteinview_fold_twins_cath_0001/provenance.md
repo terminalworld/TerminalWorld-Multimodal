@@ -126,5 +126,5 @@ the known-answer path needs 6).
 
 ## Licences
 
-RCSB PDB data is CC0. CATH classification data is CC BY 4.0 (Orengo group,
-UCL); this file is the attribution.
+RCSB PDB data is CC0. CATH classification data is CC BY 4.0 (CATH,
+https://www.cathdb.info/); this file is the attribution.

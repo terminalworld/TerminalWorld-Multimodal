@@ -1,6 +1,7 @@
 {
-  "image": "tw-science-workflow-tools:sha-a85791af98910b4e",
-  "image_id": "sha256:a85791af98910b4ea230db52b6c531e1982382f0b0d3592fc547c28006a5364e",
+  "image": "tw-science-workflow-tools:sha-fe6e9fee4bbe2925",
+  "image_id": "sha256:fe6e9fee4bbe292585ac8e471461dbe1203d0c2e491d78009a24553637fd89bb",
+  "registry_ref": "docker.io/anon261122/tw-science-workflow-tools@sha256:4966ec1327d8d5fbed9fcf6a4752d94648ddc377f485953e519ead19dc0dcf2c",
   "parent_images": {
     "termal_conserved_columns_pfam_0009": {
       "image_id": "sha256:9103e3c8f6b57d1516cf86eaeb500da66e7c356735e088b045444ff2546a1044",

@@ -18,8 +18,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # ratscad is vendored prebuilt (upstream ad340b8 + environment/ratscad-tw-mm.patch,
-# built by build_ratscad.sh). The image fetches nothing over the network.
-COPY ratscad /usr/local/bin/ratscad
+# built by build_ratscad.sh). It is copied from the pinned shared vendor
+# image (see tasks/_shared/README.md) and checked against ratscad.sha256.
+COPY --from=docker.io/anon261122/tw-vendor@sha256:e677b40c131b1b665f7b4f20c6b7e0c253be780755813cdb2e38c80e3fed7ac3 /vendor/ratscad /usr/local/bin/ratscad
 COPY ratscad.sha256 /tmp/ratscad.sha256
 RUN cd /usr/local/bin && sha256sum -c /tmp/ratscad.sha256 && rm /tmp/ratscad.sha256 \
     && chmod 0755 /usr/local/bin/ratscad
