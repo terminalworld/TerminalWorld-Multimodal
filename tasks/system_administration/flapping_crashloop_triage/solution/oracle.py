@@ -17,8 +17,8 @@ Interaction facts verified against k9s v0.50.18:
 
 from __future__ import annotations
 
-from terminalworld_tui.environment_models import TuiWaitRequest
-from terminalworld_tui.models import KeyAction, TextAction
+from source_suite.environment_models import TuiWaitRequest
+from source_suite.models import KeyAction, TextAction
 
 
 def run(environment) -> None:

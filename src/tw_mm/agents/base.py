@@ -89,7 +89,7 @@ def assert_run_spec_is_safe(
 ) -> None:
     """Fail closed before an agent sees anything but its instruction.
 
-    Ported from the upstream TUI suite's structural prompt gate. The check is
+    Ported from the source suite's structural prompt gate. The check is
     structural, not textual: a task instruction necessarily names the
     application, the paths and the required end state, so string matching
     against task content flags every legitimate prompt. Instead the gate

@@ -392,7 +392,7 @@ class TerminalWorldVisualEnv:
     def _isolation_run_kwargs(self) -> dict[str, Any]:
         """Docker run options that keep the task container inside its box.
 
-        ``strict`` mirrors the hardened launch path of the upstream TUI suite:
+        ``strict`` mirrors the hardened launch path of the source suite:
         the container starts as the image's unprivileged ``USER`` with every
         capability dropped and no privilege escalation. The visual stack needs
         no capability at all once it is not root.
@@ -434,7 +434,7 @@ class TerminalWorldVisualEnv:
             kwargs["cap_drop"] = ["ALL"]
             kwargs["security_opt"] = ["no-new-privileges:true"]
             if self.isolation == "strict":
-                # Start the container as the task user, exactly as TUI-Dev
+                # Start the container as the task user, exactly as the source suite
                 # did. With every capability dropped, root inside the
                 # container cannot setuid, so the switch has to happen at
                 # container start rather than in the start script.

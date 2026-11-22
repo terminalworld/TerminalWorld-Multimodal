@@ -1,6 +1,6 @@
 """Headless terminal emulation and normalized screen capture.
 
-Ported from the upstream TUI suite. In TerminalWorld-MM the emulator is fed
+Ported from the source suite. In TerminalWorld-MM the emulator is fed
 the PTY byte stream that xterm renders, so the text grid and the screenshot
 describe the same terminal at the same moment.
 """

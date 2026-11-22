@@ -1,5 +1,5 @@
 {
-  "type": "terminalworld_tui",
+  "type": "imported",
   "license": "RCSB PDB coordinates (CC0) + CATH classification (CC-BY-4.0)",
-  "generation_method": "tui_env_manifest_import"
+  "generation_method": "manifest_import"
 }

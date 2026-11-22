@@ -39,7 +39,7 @@ licence; among those, the model whose components have the widest bounding
 box gaps relative to the model diagonal (min gap 0.080 of the
 diagonal, smallest part 0.136 of the points), so every
 part is visibly separated. Axis views captured live at 132x90
-show the parts as distinct silhouettes (see `docs/sci/science-pack.md`).
+show the parts as distinct silhouettes.
 
 ## Verification and admission
 

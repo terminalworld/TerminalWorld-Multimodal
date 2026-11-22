@@ -1,5 +1,5 @@
 {
-  "type": "terminalworld_tui",
+  "type": "imported",
   "license": "Ensembl Compara gene trees (no restriction) + ClinVar (public domain)",
-  "generation_method": "tui_env_manifest_import"
+  "generation_method": "manifest_import"
 }

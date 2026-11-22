@@ -1,5 +1,5 @@
 {
-  "type": "terminalworld_tui",
+  "type": "imported",
   "license": "Stanford 3D Scanning Repository / Thingi10K (model-specific terms)",
-  "generation_method": "tui_env_manifest_import"
+  "generation_method": "manifest_import"
 }
