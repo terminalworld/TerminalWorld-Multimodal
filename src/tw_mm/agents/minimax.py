@@ -7,7 +7,7 @@ authenticated with an API key. MiniMax Code has no SDK, so the in-container
 runtime drives its headless ``mcode exec`` CLI, one process per turn, threaded
 into one session (see :mod:`tw_mm_agent.minimax_runtime`). The session is
 mirrored to the run's ``agent/session`` after every turn, and a resumed
-episode continues it (docs/resume.md).
+episode continues it.
 """
 
 from __future__ import annotations

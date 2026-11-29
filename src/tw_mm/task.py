@@ -121,7 +121,7 @@ class TerminalWorldTask:
     def from_dir(cls, task_dir: str | Path) -> "TerminalWorldTask":
         task_dir = Path(task_dir)
 
-        # 兼容 data/tasks/tw_100135/tw_100135 这种多包一层的情况
+        # Also accept a package nested one level down (<dir>/<task_id>/).
         if not (task_dir / "instruction.md").exists():
             candidates = [
                 p for p in task_dir.rglob("instruction.md")

@@ -1,8 +1,7 @@
 """Replay explicit tool calls and wait/mouse actions through the tool server.
 
-Keyboard actions use the keystroke tool with VimGolf syntax. Legacy TUI
-keyboard recordings require conversion or the pre-consolidation checkout;
-see docs/text-grid-channel.md. Mouse actions remain cell-addressed.
+Keyboard actions use the keystroke tool with VimGolf syntax. Mouse actions
+remain cell-addressed.
 """
 
 from __future__ import annotations
@@ -73,14 +72,14 @@ class Trajectory:
                 raise TrajectoryError(
                     f"step {index} uses unsupported action type {action_type!r}; "
                     f"supported: {sorted(SUPPORTED_ACTION_TYPES)}. "
-                    "Keyboard actions must use tool=keystroke; see docs/text-grid-channel.md."
+                    "Keyboard actions must use tool=keystroke."
                 )
             if action_type == "tool":
                 tool = action.get("tool")
                 if not isinstance(tool, str) or tool not in TOOL_ARGUMENT_MODELS:
                     raise TrajectoryError(
                         f"step {index} uses unsupported tool {tool!r}; "
-                        "keyboard actions must use keystroke. See docs/text-grid-channel.md."
+                        "keyboard actions must use keystroke."
                     )
             settle = raw.get("settleMs", raw.get("settle_ms"))
             if settle is not None and (
@@ -131,7 +130,7 @@ def export_replay_trajectory(
         tool = event.get("tool")
         if tool not in TOOL_ARGUMENT_MODELS:
             raise TrajectoryError(
-                f"Cannot export unsupported tool {tool!r}; see docs/text-grid-channel.md."
+                f"Cannot export unsupported tool {tool!r}."
             )
         if tool not in REPLAYABLE_TOOLS:
             continue

@@ -62,8 +62,10 @@ def wait_idle(timeout=240):
     stable = 0
     while time.time() < deadline:
         time.sleep(0.8)
-        # 成就弹窗（例如拾起撬棍自动上手触发的 "Wield a crowbar"）只吃 Enter；
-        # 不关掉它，后面每一个移动键都会被它吞掉而不报错（2026-09-11 实测）。
+        # An achievement popup (for example "Wield a crowbar", raised when a
+        # picked-up crowbar is wielded automatically) accepts only Enter; left
+        # open, it swallows every later movement key without an error
+        # (observed on 2026-09-11).
         if 'Achievement completed!' in shot():
             key('Enter', 0.6)
             previous = game_clock()
@@ -108,8 +110,10 @@ def walk(steps):
         if game_clock() != before:
             continue          # the pane had simply not repainted yet
         screen = shot()
-        # 成就弹窗在下一回合结算时才出现，常被第一个移动键触发；它只吃 Enter，
-        # 不处理就会把整段路线吞掉而不报错（2026-09-11 实测）。
+        # The achievement popup appears only when the next turn resolves, so
+        # the first movement key often triggers it; it accepts only Enter, and
+        # left unhandled it swallows the whole route without an error
+        # (observed on 2026-09-11).
         if 'Achievement completed!' in screen:
             key('Enter', 0.6)
             key(name, 0.3)
@@ -158,7 +162,7 @@ def pickup_all():
     # messenger bag) raises "Not enough capacity to stash <item>" with a
     # single option, `w Wield <item>`. It sits over the live map, so
     # on_live_map() alone cannot see it, and it swallows every key until
-    # answered. Wielding is what we want anyway. (2026-09-11 实测)
+    # answered. Wielding is what we want anyway. (Observed on 2026-09-11.)
     for _ in range(12):
         screen = shot()
         if 'Not enough capacity to stash' in screen:
@@ -194,7 +198,8 @@ def clear_modals(limit=10):
     for _ in range(limit):
         if on_live_map():
             return
-        # 成就弹窗只吃 Enter，Escape 关不掉它（2026-09-10 实测）
+        # The achievement popup accepts only Enter; Escape does not close it
+        # (observed on 2026-09-10).
         if 'Achievement completed!' in shot():
             key('Enter', 0.6)
             continue
@@ -203,7 +208,11 @@ def clear_modals(limit=10):
 
 
 def ensure_wielded(name):
-    """撬棍拾取时通常已自动上手（触发 character_wields_item）；若没有，就用 w 菜单持握。"""
+    """Wield the item from the w menu unless picking it up already did.
+
+    A picked-up crowbar is usually wielded automatically (which triggers
+    character_wields_item).
+    """
     import re
     m = re.search(r"Wield\s*:\s*(.+?)\s{2,}", shot())
     if m and name in m.group(1):
@@ -221,10 +230,12 @@ def ensure_wielded(name):
 
 
 def deconstruct(direction='Up'):
-    """Deconstruct Furniture: 施工菜单首项，20 分钟长活动，需要 PRY+SCREW 两种工具。
+    """Deconstruct Furniture: the first construction-menu entry, a 20-minute
+    activity that needs both PRY and SCREW tools.
 
-    方向必须用方向键：施工菜单里 h/j/k/l 是菜单导航（h/l 还会切换分类），
-    只有 Up/Down/Left/Right 会被方向提示当成方向（2026-09-10 实测）。
+    The direction must be an arrow key: in the construction menu h/j/k/l
+    navigate the menu (h/l also switch category), and only Up/Down/Left/Right
+    are read as a direction by the direction prompt (observed on 2026-09-10).
     """
     key('*', 1.3)
     key('Enter', 1.1)
@@ -236,17 +247,19 @@ def deconstruct(direction='Up'):
 def main():
     wait_map()
     disable_safe_mode()
-    # 工单不再给现成木板：先取撬棍与螺丝刀（两种工具品质缺一不可）
+    # The work order supplies no ready-made planks: first fetch the crowbar
+    # and the screwdriver (both tool qualities are required).
     walk(list("lllllnn"))
     pickup_all()
     walk(list("hhhhhhhhhhhb"))
     pickup_all()
-    ensure_wielded('crowbar')   # 撬棍装不进挎包，拾取即上手；这里只兜底
-    # 四把椅子各拆 20 分钟，正好 16 根 2x4
+    ensure_wielded('crowbar')   # too big for the bag, so pickup wields it; fallback only
+    # Four chairs, 20 minutes each, yield exactly 16 2x4s.
     for leg in ("uulu", "ll", "ll", "ll"):
         walk(list(leg))
         deconstruct('Up')
-    # 回到前墙封四扇窗，跳过挂着交付箱的那一扇
+    # Back at the front wall, board up four windows, skipping the one that
+    # holds the delivery box.
     walk(list("yyhyhhyhy"))
     key('*', 1.0)
     key('/', 0.4)

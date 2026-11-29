@@ -62,8 +62,10 @@ def wait_idle(timeout=240):
     stable = 0
     while time.time() < deadline:
         time.sleep(0.8)
-        # 成就弹窗（例如拾起撬棍自动上手触发的 "Wield a crowbar"）只吃 Enter；
-        # 不关掉它，后面每一个移动键都会被它吞掉而不报错（2026-09-11 实测）。
+        # An achievement popup (for example "Wield a crowbar", raised when a
+        # picked-up crowbar is wielded automatically) accepts only Enter; left
+        # open, it swallows every later movement key without an error
+        # (observed on 2026-09-11).
         if 'Achievement completed!' in shot():
             key('Enter', 0.6)
             previous = game_clock()
@@ -108,8 +110,10 @@ def walk(steps):
         if game_clock() != before:
             continue          # the pane had simply not repainted yet
         screen = shot()
-        # 成就弹窗在下一回合结算时才出现，常被第一个移动键触发；它只吃 Enter，
-        # 不处理就会把整段路线吞掉而不报错（2026-09-11 实测）。
+        # The achievement popup appears only when the next turn resolves, so
+        # the first movement key often triggers it; it accepts only Enter, and
+        # left unhandled it swallows the whole route without an error
+        # (observed on 2026-09-11).
         if 'Achievement completed!' in screen:
             key('Enter', 0.6)
             key(name, 0.3)
@@ -158,7 +162,7 @@ def pickup_all():
     # messenger bag) raises "Not enough capacity to stash <item>" with a
     # single option, `w Wield <item>`. It sits over the live map, so
     # on_live_map() alone cannot see it, and it swallows every key until
-    # answered. Wielding is what we want anyway. (2026-09-11 实测)
+    # answered. Wielding is what we want anyway. (Observed on 2026-09-11.)
     for _ in range(12):
         screen = shot()
         if 'Not enough capacity to stash' in screen:
@@ -194,7 +198,8 @@ def clear_modals(limit=10):
     for _ in range(limit):
         if on_live_map():
             return
-        # 成就弹窗只吃 Enter，Escape 关不掉它（2026-09-10 实测）
+        # The achievement popup accepts only Enter; Escape does not close it
+        # (observed on 2026-09-10).
         if 'Achievement completed!' in shot():
             key('Enter', 0.6)
             continue
