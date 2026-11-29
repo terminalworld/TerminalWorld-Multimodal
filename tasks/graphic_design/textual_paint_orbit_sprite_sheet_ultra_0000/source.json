@@ -1,7 +1,0 @@
-{
-  "type": "direct_curated",
-  "repository": "https://github.com/1j01/textual-paint",
-  "commit": "d61de649a6a3a660d2b024e4259d99acbd45116b",
-  "license": "MIT",
-  "generation_method": "procedural_sprite_sheet+symmetry_phase_constraints+deterministic_pixel_fault_injection"
-}

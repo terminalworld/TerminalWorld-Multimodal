@@ -13,8 +13,7 @@ every wall separates two different voids.
 
 The solid is a voxel occupancy grid; the console carves every view out of it
 at run time.  The grid is built once during the image build from the literal
-centre-lines below (produced by `_generation/layout_tools/`, see
-`provenance.md`) and never regenerated at run time.  This module
+centre-lines below and never regenerated at run time.  This module
 also holds the ground-truth analysis and the fairness gates, and fails the
 image build if any of them drifts.
 """

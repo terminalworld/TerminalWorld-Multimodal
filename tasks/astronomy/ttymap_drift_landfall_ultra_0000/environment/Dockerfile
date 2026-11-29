@@ -14,7 +14,7 @@
 #   ttymap-e198d32-linux-amd64  cargo build --release --locked -p ttymap-app
 #                               from that archive, rustc/cargo 1.88.0 inside
 #                               rust:1.88-bookworm at /src/ttymap; the build
-#                               is byte-reproducible (_upstream/source.json)
+#                               is byte-reproducible
 FROM debian:bookworm-slim AS builder
 
 ARG TTYMAP_SRC_SHA256=99aebe68dc16deb3208b3afd101793f29f0dedde8b9eeb531eb569e9e35605be

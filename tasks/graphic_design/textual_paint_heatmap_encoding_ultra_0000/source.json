@@ -1,7 +1,0 @@
-{
-  "type": "direct_curated",
-  "repository": "https://github.com/1j01/textual-paint",
-  "commit": "d61de649a6a3a660d2b024e4259d99acbd45116b",
-  "license": "MIT",
-  "generation_method": "procedural_four_panel_heatmap+affine_cross_panel_constraints+modular_checksums+deterministic_bin_faults"
-}
