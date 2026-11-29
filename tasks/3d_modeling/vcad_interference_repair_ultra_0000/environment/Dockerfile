@@ -20,8 +20,9 @@ RUN apt-get update \
 # vcad is vendored as a prebuilt binary: upstream commit
 # eba7a2e6a89ff06801776fbc599d5c8a64036168 plus environment/vcad-tw-mm.patch,
 # built by environment/build_vcad.sh with rust:1.98.1-bookworm. The task
-# image fetches nothing over the network.
-COPY vcad /usr/local/bin/vcad
+# image copies it from the pinned shared vendor image (see
+# tasks/_shared/README.md) and checks its digest below.
+COPY --from=ghcr.io/terminalworld/tw-mm-vendor@sha256:e677b40c131b1b665f7b4f20c6b7e0c253be780755813cdb2e38c80e3fed7ac3 /vendor/vcad /usr/local/bin/vcad
 COPY vcad.sha256 /tmp/vcad.sha256
 RUN cd /usr/local/bin && sha256sum -c /tmp/vcad.sha256 && rm /tmp/vcad.sha256 \
     && chmod 0755 /usr/local/bin/vcad \

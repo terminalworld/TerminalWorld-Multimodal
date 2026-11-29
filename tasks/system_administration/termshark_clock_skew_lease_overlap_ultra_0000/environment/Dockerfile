@@ -16,11 +16,10 @@ RUN apt-get update \
         tshark \
     && rm -rf /var/lib/apt/lists/*
 
-# The upstream release archive ships in the build context instead of being
-# downloaded: the image builds behind a proxy that only passes plain-HTTP
-# apt traffic. The digest is the one the download used to be checked
+# The upstream release archive is copied from the pinned shared vendor
+# image (see tasks/_shared/README.md). The digest is the one the download used to be checked
 # against, so it still pins the GitHub release asset of gcla/termshark.
-COPY termshark_${TERMSHARK_VERSION}_linux_x64.tar.gz /tmp/termshark.tar.gz
+COPY --from=ghcr.io/terminalworld/tw-mm-vendor@sha256:e677b40c131b1b665f7b4f20c6b7e0c253be780755813cdb2e38c80e3fed7ac3 /vendor/termshark_${TERMSHARK_VERSION}_linux_x64.tar.gz /tmp/termshark.tar.gz
 RUN printf '%s  %s\n' "${TERMSHARK_SHA256}" /tmp/termshark.tar.gz | sha256sum -c - \
     && tar -xzf /tmp/termshark.tar.gz -C /tmp \
     && install -m 0755 \

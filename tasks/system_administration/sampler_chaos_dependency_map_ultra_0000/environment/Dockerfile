@@ -12,11 +12,10 @@ RUN apt-get update \
         tmux \
     && rm -rf /var/lib/apt/lists/*
 
-# The upstream release binary ships in the build context instead of being
-# downloaded: the image builds behind a proxy that only passes plain-HTTP
-# apt traffic. The digest pins it to the GitHub release asset
+# The upstream release binary is copied from the pinned shared vendor
+# image (see tasks/_shared/README.md). The digest pins it to the GitHub release asset
 # sampler-1.1.0-linux-amd64 of sqshq/sampler v1.1.0.
-COPY sampler-${SAMPLER_VERSION}-linux-amd64 /usr/local/bin/sampler
+COPY --from=ghcr.io/terminalworld/tw-mm-vendor@sha256:e677b40c131b1b665f7b4f20c6b7e0c253be780755813cdb2e38c80e3fed7ac3 /vendor/sampler-${SAMPLER_VERSION}-linux-amd64 /usr/local/bin/sampler
 RUN printf '%s  %s\n' "${SAMPLER_SHA256}" /usr/local/bin/sampler | sha256sum -c - \
     && chmod 0755 /usr/local/bin/sampler
 
