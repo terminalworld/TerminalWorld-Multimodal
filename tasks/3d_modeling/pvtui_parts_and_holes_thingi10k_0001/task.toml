@@ -27,7 +27,23 @@ timeout_sec = 180.0
 timeout_sec = 3600.0
 max_actions = 300
 max_wait_ms = 10000
-tools = ["observe_grid", "keystroke", "wait", "finish"]
+tools = [
+  "keystroke",
+  "observe_grid",
+  "wait",
+  "last_k_grids",
+  "grid_video_start",
+  "grid_video_status",
+  "grid_video_stop",
+  "view_grid_video",
+  "current_shot",
+  "last_k_frames",
+  "view_video",
+  "video_start",
+  "video_status",
+  "video_stop",
+  "finish",
+]
 
 [environment]
 build_timeout_sec = 900.0
