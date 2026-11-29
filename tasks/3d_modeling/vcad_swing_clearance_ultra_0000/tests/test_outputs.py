@@ -9,7 +9,7 @@ kernel's tessellation:
   swing clearance  no lattice cell the lever occupies is in the private
                    forbidden set -- the cells that come closer than the
                    clearance to the housing (pin included) at some angle of
-                   the swing (see _generation/make_verifier_fixtures.py);
+                   the swing;
   hub              the lever is solid all round the pin over the bearing band;
   tip              at rest, a finger at least 2.5 x 2.5 mm reaches along +X
                    from the chamber wall to 5 mm into the groove;

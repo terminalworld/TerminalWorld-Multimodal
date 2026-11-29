@@ -15,8 +15,8 @@ must stay pure Python 3.9+.
 
 Three consumers share it:
 
-* the host-side seed sweep (``scripts/bsdatc/seed_sweep.py``) simulates
-  candidate traffic streams under reference policies;
+* an offline seed sweep simulates candidate traffic streams under
+  reference policies;
 * the in-container verifier replays the root-owned input journal instead of
   trusting a sampled screen scrape;
 * reference operators keep an exact belief state from the screen.

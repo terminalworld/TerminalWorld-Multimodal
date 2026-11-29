@@ -61,7 +61,7 @@ PATH = [
 # from directly above.  The course overshoots the end pose by 30 degrees and
 # turns back, so each shelf's and each post's swept shadow covers the
 # column above its lug and the low band near the hub only once the
-# overshoot is modelled (see _generation/design.json).
+# overshoot is modelled.
 FIXTURES = [
     ("Shelf A", (12.5, 40.0), 2.5, (45.0, 47.5), 30.0),
     ("Shelf B", (12.5, 40.0), 2.5, (50.0, 52.5), 165.0),
