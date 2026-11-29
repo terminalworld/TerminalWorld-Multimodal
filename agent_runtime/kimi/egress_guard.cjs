@@ -1,7 +1,7 @@
 // Outbound allow-list for every kimi process of an episode (preloaded with
 // NODE_OPTIONS=--require, so it is in place before Kimi Code's own code runs).
 //
-// `kimi acp` with the sealed configuration was observed (2.1.1, offline) to
+// `kimi acp` with the sealed configuration was observed (offline) to
 // contact nothing but the model endpoint. The guard keeps it that way if a
 // release adds a channel the switches in kimi_config.py do not cover:
 // telemetry (telemetry-logs.kimi.com), update checks, the models.dev catalog,

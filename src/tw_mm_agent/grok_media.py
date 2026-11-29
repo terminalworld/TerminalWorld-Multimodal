@@ -1,7 +1,7 @@
 """What of the image history a Grok Build request still carries, read back.
 
 Grok Build budgets inline images on the serialized request history
-(1.0.70, ``xai-chat-state`` ``image_budget.rs``). Before every request it
+(``xai-chat-state`` ``image_budget.rs``). Before every request it
 measures the history; once it reaches the request-body cap less 3 MiB
 (47 MiB of the default 50 MiB) it replaces the oldest images, in order,
 with the text "[An earlier image was removed to keep the request within its

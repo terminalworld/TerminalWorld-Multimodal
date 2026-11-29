@@ -4,7 +4,7 @@ Two cuts apply to every request, in this order, and the model is told about
 both the way the Claude CLI runtime tells it about Claude Code's own cut
 (:mod:`tw_mm_agent.claude_media`):
 
-1. Kimi Code's request media budget (2.1.1, ``applyMediaBudget`` in its
+1. Kimi Code's request media budget (``applyMediaBudget`` in its
    media resolver), on every endpoint. When the inline images of the history
    add up to more than 20 MiB of data URL, the oldest are dropped until 10
    MiB remain, and a dropped image stays dropped: it is keyed by its data
@@ -37,8 +37,8 @@ from tw_mm_agent.claude_media import MEDIA_ITEM_SLACK, MediaLedger
 from tw_mm_agent.kimi_transport import image_block
 
 
-# REQUEST_MEDIA_BUDGET_BYTES and REQUEST_MEDIA_BUDGET_LOW_BYTES of Kimi Code
-# 2.1.1, measured on the data URL. Re-derive them after a version bump.
+# REQUEST_MEDIA_BUDGET_BYTES and REQUEST_MEDIA_BUDGET_LOW_BYTES of Kimi Code,
+# measured on the data URL. Re-derive them after a version bump.
 KIMI_MEDIA_BUDGET = 20 * 2**20
 KIMI_MEDIA_BUDGET_FLOOR = 10 * 2**20
 # One observation may carry at most this much: under the floor, so the
@@ -87,7 +87,7 @@ class KimiMediaLedger(MediaLedger):
         the session, so a new process (a restart, or a resumed episode) starts
         it empty and applies the budget to the whole history at its first
         request: that drops the oldest down to the floor again, which can be
-        more than the old process had dropped (measured with 2.1.1). The item
+        more than the old process had dropped. The item
         cap's set is a file (``TW_MM_MEDIA_STATE``) and stays.
         """
         self.dropped_keys = set()

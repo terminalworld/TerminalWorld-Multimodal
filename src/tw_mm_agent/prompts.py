@@ -9,7 +9,7 @@ from typing import Any
 from tw_mm.tools.schemas import TOOLS
 
 # Checked against the tools list Codex actually sends to the model (captured
-# offline for openai-codex 0.159.2): these remove web_search, the goal tools
+# offline): these remove web_search, the goal tools
 # and view_image. apply_patch (from the model catalogue) and
 # request_user_input (answered by this SDK client) cannot be switched off;
 # the read-only sandbox and deny_all approvals keep apply_patch inert.

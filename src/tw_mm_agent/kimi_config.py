@@ -8,7 +8,7 @@ from the runtime so the image build check renders exactly the files an
 episode will use.
 
 Tool containment, checked against the request ``kimi acp`` actually sends
-(captured offline for ``@moonshot-ai/kimi-code`` 2.1.1):
+(captured offline for ``@moonshot-ai/kimi-code``):
 
 * the episode's agent file replaces Kimi's built-in ``agent`` profile
   (``override: true``) with ``tools: []``, which leaves no tool in the
@@ -63,7 +63,7 @@ BEDROCK_PROVIDER_ID = "bedrock"
 # brogue episode on 2026-10-18. Moonshot's own endpoint took 292.
 BEDROCK_IMAGE_LIMIT = 100
 
-# Every tool the built-in ``agent`` profile of 2.1.1 offers, plus the
+# Every tool the built-in ``agent`` profile offers, plus the
 # experimental dynamic tool loader. Listed in ``[tools] disabled`` as a second
 # layer under the agent file's empty allow-list.
 BUILTIN_TOOLS: tuple[str, ...] = (

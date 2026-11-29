@@ -1,6 +1,6 @@
 """Drive one ``agy acp`` conversation over the Agent Client Protocol.
 
-``agy acp`` (agy 1.5.0 and later) is agy's ACP server: JSON-RPC over stdio,
+``agy acp`` is agy's ACP server: JSON-RPC over stdio,
 the surface editors such as Zed drive, and the transport the Grok and Kimi
 adapters use. One process holds one session; every turn is one
 ``session/prompt`` whose content is the turn's text followed by its images as
@@ -10,7 +10,7 @@ This is the alternative to :mod:`tw_mm_agent.antigravity_cli_transport`,
 whose stream-json input accepts text only and leaves the images to a
 ``PreInvocation`` hook.
 
-What the session reports (checked against agy 1.5.13 on 2026-11-20):
+What the session reports (checked on 2026-11-20):
 
 * ``session/new`` returns the session id, which is also agy's conversation
   id (``conversations/<id>.db``), and the models the login offers.
@@ -362,7 +362,7 @@ class AgyAcpSession:
             if not (self.prompt_capabilities or {}).get("image"):
                 raise AgyError(
                     f"agy acp does not accept images in a prompt (promptCapabilities "
-                    f"{self.prompt_capabilities}); it needs agy 1.5.0 or later"
+                    f"{self.prompt_capabilities}); it needs an agy release whose ACP server accepts images"
                 )
             params = {"cwd": str(self.cwd), "mcpServers": []}
             if expect_conversation:

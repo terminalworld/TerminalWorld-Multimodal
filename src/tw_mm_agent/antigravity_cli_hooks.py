@@ -11,7 +11,7 @@ no tool to reach:
     to ``sent-<turn>.json``; otherwise inject nothing. A turn whose model
     call is repeated within agy (a denied tool call, a retried request) sends
     the images once: they are in the history from the first call on.
-    ``hookUserMessage``, which also carries media, is parsed by agy 1.4.8 but
+    ``hookUserMessage``, which also carries media, is parsed by agy but
     refused at injection ("unknown injected step type"), so the images ride
     on a system message.
 

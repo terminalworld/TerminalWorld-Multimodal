@@ -7,7 +7,7 @@ the episode runs the same sealed harness. Kept separate from the runtime so
 the image build check renders exactly the file an episode will use.
 
 Tool containment has two layers, both checked against the request mcode
-actually sends (captured offline for ``@minimax-ai/code`` 0.6.3):
+actually sends (captured offline for ``@minimax-ai/code``):
 
 * ``MAVIS_LOCAL_RUNTIME_DISABLE_TOOLS=1`` in the CLI's environment removes
   every tool from the model request (the request carries no ``tools`` field);
@@ -51,7 +51,7 @@ IMAGES_PER_MESSAGE: dict[str, int] = {
 }
 FALLBACK_IMAGES_PER_MESSAGE = 4
 # What mcode itself applies while it has no remote catalog (offline, or the
-# fetch failed): the catalog bundled with mcode 0.6.3 says 4 for both M3s.
+# fetch failed): the catalog bundled with mcode says 4 for both M3s.
 BUNDLED_CATALOG_IMAGES_PER_MESSAGE = 4
 # ``mcode exec`` refuses more than this many --file attachments outright.
 EXEC_MAX_FILES = 10

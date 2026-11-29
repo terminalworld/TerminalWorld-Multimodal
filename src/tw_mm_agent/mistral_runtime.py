@@ -138,7 +138,7 @@ DEFAULT_VIBE_HOME = "/home/agent/.vibe"
 DEFAULT_WORKSPACE = "/workspace"
 EGRESS_LOG_FILENAME = "egress-blocked.jsonl"
 # Vibe refuses a prompt with more images than this before sending anything
-# (vibe/utils/images.py MAX_IMAGES_PER_MESSAGE, 2.26.1; "[-31007] Too many
+# (vibe/utils/images.py MAX_IMAGES_PER_MESSAGE; "[-31007] Too many
 # images: 60 > 8" ended run 46a3fb05).
 VIBE_IMAGES_PER_MESSAGE = 8
 # Mistral's API refuses a request whose messages carry more images than this

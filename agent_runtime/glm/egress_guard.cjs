@@ -1,7 +1,7 @@
 // Outbound allow-list for every zcode process of an episode (preloaded with
 // NODE_OPTIONS=--require, so it is in place before ZCode's own code runs).
 //
-// The sealed ZCode configuration was observed (CLI 0.16.9, offline) to
+// The sealed ZCode configuration was observed (offline) to
 // contact nothing but the model endpoint: naming both provider config files
 // stops the catalogue refresh from zcode.z.ai, ZCODE_BASE_URL points the
 // product service at a closed local port, and OTLP export needs OTEL_* which

@@ -3,8 +3,8 @@
 DeepSeek Harness (``dsh``) composes its agent from a tree of plugin rows.
 The shipped ``sdk-minimal`` profile is the smallest complete tree: the
 JSON-RPC server the Python SDK talks to, one DeepSeek LLM adapter, the
-agent loop, JSONL session persistence, the local attachment store and, in
-0.2.1-rc.2, three model-facing tools: a persistent shell, ``read_image``
+agent loop, JSONL session persistence, the local attachment store and
+three model-facing tools: a persistent shell, ``read_image``
 (``tool-fs``) and ``working_directory`` (``tool-working-directory``). A
 ``--patch`` overlay applied above that profile can disable rows and replace
 their configuration, which is how this runtime takes the tools away instead
