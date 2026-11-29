@@ -392,8 +392,8 @@ class TerminalWorldVisualEnv:
     def _isolation_run_kwargs(self) -> dict[str, Any]:
         """Docker run options that keep the task container inside its box.
 
-        ``strict`` mirrors the hardened launch path of TerminalWorld-TUI-Dev:
-        the container starts as the image's unprivileged ``USER`` with every
+        ``strict`` is the hardened launch path: the container starts as the
+        image's unprivileged ``USER`` with every
         capability dropped and no privilege escalation. The visual stack needs
         no capability at all once it is not root.
 
@@ -434,8 +434,8 @@ class TerminalWorldVisualEnv:
             kwargs["cap_drop"] = ["ALL"]
             kwargs["security_opt"] = ["no-new-privileges:true"]
             if self.isolation == "strict":
-                # Start the container as the task user, exactly as TUI-Dev
-                # did. With every capability dropped, root inside the
+                # Start the container as the task user. With every
+                # capability dropped, root inside the
                 # container cannot setuid, so the switch has to happen at
                 # container start rather than in the start script.
                 if self.task_user:
@@ -970,7 +970,7 @@ class TerminalWorldVisualEnv:
                         continue
 
                     # 6. Give the application a grace period to draw its first
-                    #    bytes. Science launchers detach tmux, load data for
+                    #    bytes. Some launchers detach tmux, load data for
                     #    several seconds and only then attach; an episode that
                     #    starts before that observes a blank terminal. This is
                     #    a soft wait: a silent application does not block.
@@ -2738,7 +2738,7 @@ class TerminalWorldVisualEnv:
             encoding="utf-8",
         )
 
-        # 如果 ctrf.json 存在，也复制出来
+        # Copy ctrf.json out as well when it exists.
         ctrf_path = f"{container_logs_dir}/ctrf.json"
         if self.file_exists(ctrf_path):
             self.copy_from_container(ctrf_path, self.logs_dir / "ctrf.json")

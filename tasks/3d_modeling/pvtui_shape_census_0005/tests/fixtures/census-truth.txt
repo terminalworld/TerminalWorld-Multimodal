@@ -1,5 +1,5 @@
-# Ground truth for scene.vtp (controller-only), from the construction script
-# scripts/science_scaleup/make_pvtui_scene.py seed 20260929.
+# Ground truth for scene.vtp (controller-only), from the construction
+# (seed 20260929).
 spheres=6
 cubes=6
 points=39,715

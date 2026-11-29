@@ -7,7 +7,7 @@ image -- but it does nothing unless ``TW_MM_EGRESS_MODEL_HOST`` is set, which
 the runtime sets only in the environment of ``vibe-acp`` (the runtime itself
 and the ``tw-mm`` client, which talk to the tool server, never get it).
 
-``vibe-acp`` with the sealed configuration was observed (2.26.1, offline) to
+``vibe-acp`` with the sealed configuration was observed (offline) to
 contact nothing but the model endpoint. The guard keeps it that way if a
 release adds a channel the switches in ``mistral_config.py`` do not cover:
 telemetry, update checks, the experiments host

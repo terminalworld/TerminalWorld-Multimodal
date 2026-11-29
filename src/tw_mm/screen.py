@@ -1,8 +1,7 @@
 """Headless terminal emulation and normalized screen capture.
 
-Ported from TerminalWorld-TUI-Dev. In TerminalWorld-MM the emulator is fed
-the PTY byte stream that xterm renders, so the text grid and the screenshot
-describe the same terminal at the same moment.
+The emulator is fed the PTY byte stream that xterm renders, so the text grid
+and the screenshot describe the same terminal at the same moment.
 """
 
 from __future__ import annotations

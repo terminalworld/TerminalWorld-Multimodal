@@ -4,7 +4,7 @@
 (Ultra) instead of an API key, so an episode spends the plan's quota. The
 runtime drives one headless ``agy`` process per episode
 (:mod:`tw_mm_agent.antigravity_cli_runtime`); this module holds everything
-that process is configured with, checked against ``agy`` 1.5.13:
+that process is configured with, checked against :data:`AGY_VERSION`:
 
 * A markdown custom agent in the workspace (``.agents/agents/tw-mm.md``) whose
   body is the whole system prompt. ``excludeDefaultComponents`` drops agy's

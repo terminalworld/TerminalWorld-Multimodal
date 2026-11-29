@@ -1,6 +1,6 @@
 """What of the image history a Muse request still carries, mirrored.
 
-Muse Code (``muse serve`` 1.4.10) sends, with every model request, only the
+Muse Code (``muse serve``) sends, with every model request, only the
 newest images of the session that fit both :data:`REQUEST_IMAGE_LIMIT`
 images and :data:`REQUEST_IMAGE_BYTE_CAP` of base64 image data. Every older
 image is left out, one image at a time, and the model is not told: only the

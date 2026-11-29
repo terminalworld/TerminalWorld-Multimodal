@@ -1019,7 +1019,7 @@ def build_parser() -> argparse.ArgumentParser:
             type=int,
             default=None,
             metavar="N",
-            help=f"Passed through to every resumed run: its {key} (see docs/resume.md).",
+            help=f"Passed through to every resumed run: its {key}.",
         )
     parser.add_argument(
         "--stop-on-error",

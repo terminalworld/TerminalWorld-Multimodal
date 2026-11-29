@@ -2,7 +2,7 @@
 
 The Node harnesses (Kimi Code, MiniMax Code) preload an egress guard into
 the process. A native binary such as Grok Build cannot be preloaded, but it
-routes HTTPS through ``HTTPS_PROXY`` (checked for ``grok`` 1.0.70: with the
+routes HTTPS through ``HTTPS_PROXY`` (checked for ``grok``: with the
 variable set, every request it made, model and session-title calls alike,
 arrived as a ``CONNECT``). The runtime therefore points the harness at this
 proxy on the loopback interface: a ``CONNECT`` to an allowed ``host:port``

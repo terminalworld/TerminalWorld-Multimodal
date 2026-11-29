@@ -6,7 +6,7 @@ one compact JSON object per line), the protocol Meta's own SDKs
 every turn is one ``turn/start``: the shape of Codex's app-server, the Claude
 CLI's stream-json process and Kimi's ``kimi acp``.
 
-The contract, as ``muse serve`` 1.4.10 speaks it (verified offline):
+The contract, as ``muse serve`` speaks it (verified offline):
 
 * ``initialize`` (``clientInfo.name`` a machine identifier), then the
   ``initialized`` notification -- requests before it are ``notInitialized``;

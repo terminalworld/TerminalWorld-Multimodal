@@ -1,4 +1,4 @@
-"""The resume options every agent entry point that can resume shares (docs/resume.md)."""
+"""The resume options every agent entry point that can resume shares."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ def add_resume_arguments(parser: argparse.ArgumentParser) -> None:
             "Continue a run of this task, agent and model that ended without "
             "finish: replay its input actions in a fresh container, check the "
             "screen against its screenshots, then start the agent with the "
-            "remaining budget (turn-based and static tasks only; see docs/resume.md)."
+            "remaining budget (turn-based and static tasks only; see docs/getting-started.md)."
         ),
     )
     parser.add_argument(

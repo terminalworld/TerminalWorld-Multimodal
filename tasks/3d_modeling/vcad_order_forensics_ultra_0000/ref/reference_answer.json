@@ -19,5 +19,5 @@
     "lugx_pocket",
     "lugx_tap"
   ],
-  "note": "The intended part is written by `environment/reference_part.py --intended`; see _generation/design.json for the geometry."
+  "note": "The intended part is written by `environment/reference_part.py --intended`."
 }

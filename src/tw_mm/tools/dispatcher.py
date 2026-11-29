@@ -20,7 +20,7 @@ def _run_with_budget(
 ) -> dict[str, Any]:
     """Enforce the input-action budget around one tool function.
 
-    Order matters and mirrors TerminalWorld-TUI-Dev: budget check, then the
+    Order matters: budget check, then the
     validated call, then count -- only when the input actually reached the
     terminal. Observations never pass through here.
     """

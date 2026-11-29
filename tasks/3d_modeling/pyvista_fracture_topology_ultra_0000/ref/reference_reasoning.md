@@ -50,8 +50,7 @@ side is seen on its way in, detached from the junction, in an earlier frame.
 ## Near misses
 
 Some tips stop on their own just short of another crack. Seen square to the gap, the
-clear space is 30-50 screen pixels (see `_generation/design.json`), so they are not
-junctions.
+clear space is 30-50 screen pixels, so they are not junctions.
 
 - `look 10 -71.6 9 0.1 6 1.7 0.8` — gap tip [0.21, 6.0, 1.57]
 - `look 10 -0 45 -0.9 -5.6 -1.1 0.8` — gap tip [-1.0, -5.39, -1.0]

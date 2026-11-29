@@ -2,8 +2,8 @@
 
 Before every API request Claude Code walks the whole conversation, oldest
 first, and drops image blocks once the request would carry more than a fixed
-number of them or more than a fixed amount of base64 image data (CLI 2.1.294,
-the build bundled with claude-agent-sdk 0.2.165). An image dropped from a
+number of them or more than a fixed amount of base64 image data (the CLI
+build bundled with the pinned claude-agent-sdk). An image dropped from a
 plain user message simply disappears: the model is not told, and because the
 cut moves as the conversation grows, the cached prompt prefix is invalidated
 on the following request. One 64-frame video delivery decoded from the H.264

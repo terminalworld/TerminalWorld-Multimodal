@@ -89,10 +89,9 @@ def assert_run_spec_is_safe(
 ) -> None:
     """Fail closed before an agent sees anything but its instruction.
 
-    Ported from TerminalWorld-TUI-Dev's structural prompt gate. The check is
-    structural, not textual: a task instruction necessarily names the
-    application, the paths and the required end state, so string matching
-    against task content flags every legitimate prompt. Instead the gate
+    The check is structural, not textual: a task instruction necessarily
+    names the application, the paths and the required end state, so string
+    matching against task content flags every legitimate prompt. Instead the gate
     proves that the instruction handed over is byte-identical to the task's
     instruction.md (or the package's own wording for the episode's
     observation mode, ``TerminalWorldTask.instruction_file``), and that nothing the adapter mounts into the agent

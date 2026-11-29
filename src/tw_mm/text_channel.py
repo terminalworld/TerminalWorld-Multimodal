@@ -520,7 +520,7 @@ class TextChannel:
         return result
 
     # ------------------------------------------------------------------
-    # Wait conditions (ported from tui-env wait)
+    # Wait conditions
     # ------------------------------------------------------------------
 
     def wait_for(

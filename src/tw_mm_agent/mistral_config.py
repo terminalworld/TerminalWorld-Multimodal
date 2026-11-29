@@ -7,7 +7,7 @@ episode, before the first turn, so every turn runs the same sealed harness.
 Kept separate from the runtime so the image build check renders exactly the
 files an episode will use.
 
-Vibe 2.26.1 ships two agent loops. The default "unified harness" (a native
+Vibe ships two agent loops. The default "unified harness" (a native
 extension) always offers its core tools -- ``bash``, ``read_file``,
 ``write_file``, ``edit``, ``run_typescript``, ``skill`` and
 ``search_tool_functions`` -- whatever ``enabled_tools``/``disabled_tools``
@@ -20,7 +20,7 @@ requests carry no tool at all (``"tools": null``). The episode therefore runs
 and image handling, with nothing to call.
 
 Tool containment, checked against the requests ``vibe-acp --legacy-harness``
-actually sends (captured offline for ``mistral-vibe`` 2.26.1):
+actually sends (captured offline for ``mistral-vibe``):
 
 * ``enabled_tools`` names a tool that does not exist, so the allow-list
   admits nothing, and ``disabled_tools = ["re:.*"]`` removes every name

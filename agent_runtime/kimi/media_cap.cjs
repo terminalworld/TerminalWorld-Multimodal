@@ -162,7 +162,7 @@ function isChatRequest(input, init) {
 }
 
 // Kimi Code's OpenAI client sends through the global fetch with a JSON
-// string body (openai 6.34.0, bundled in 2.1.1); the build check fails the
+// string body; the build check fails the
 // image if a release stops doing so.
 if (LIMIT > 0 && typeof globalThis.fetch === 'function') {
   const originalFetch = globalThis.fetch;

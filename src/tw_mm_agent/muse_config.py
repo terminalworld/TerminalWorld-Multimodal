@@ -7,7 +7,7 @@ command line for the life of the process, so this module builds that command
 line. Kept separate from the runtime so the image build check starts exactly
 the host an episode will use.
 
-Tool containment, checked against the requests ``muse serve`` 1.4.10 actually
+Tool containment, checked against the requests ``muse serve`` actually
 sends (captured offline against a fake Meta Responses endpoint):
 
 * ``-c run.toolset=[]`` leaves the main conversation without any tool: its
@@ -69,7 +69,7 @@ LIST_PRICES = {
 }
 LIST_PRICES_DATE = "2026-10-16"
 
-# What one Muse request carries, measured on muse serve 1.4.10 against a fake
+# What one Muse request carries, measured on muse serve against a fake
 # endpoint: the newest images that fit both 50 images and 64 MiB of base64
 # image data; every older image is left out of the request, one image at a
 # time, without a word to the model (the ``[Image #n]`` tag stays in the

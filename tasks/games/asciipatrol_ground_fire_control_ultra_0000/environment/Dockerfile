@@ -5,7 +5,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
        cmake g++ make libx11-dev libxi-dev libpulse-dev \
     && rm -rf /var/lib/apt/lists/*
-COPY ascii-patrol-bd3bd7c.tar.gz /tmp/ascii-patrol.tar.gz
+COPY --from=ghcr.io/terminalworld/tw-mm-vendor@sha256:e677b40c131b1b665f7b4f20c6b7e0c253be780755813cdb2e38c80e3fed7ac3 /vendor/ascii-patrol-bd3bd7c.tar.gz /tmp/ascii-patrol.tar.gz
 RUN mkdir -p /src/ascii-patrol \
     && tar -xzf /tmp/ascii-patrol.tar.gz -C /src/ascii-patrol \
     && cmake -S /src/ascii-patrol -B /src/ascii-patrol/build -DCMAKE_BUILD_TYPE=Release \

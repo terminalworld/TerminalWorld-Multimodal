@@ -1,6 +1,6 @@
 [project]
 name = "terminalworld-mm"
-version = "0.1.0"
+version = "1.0.0"
 description = "Multimodal terminal environment for TerminalWorld tasks: screenshots, video and a rendered text grid over one xterm session"
 requires-python = ">=3.10"
 dependencies = [

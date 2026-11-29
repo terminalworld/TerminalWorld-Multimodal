@@ -1,6 +1,0 @@
-{
- "type": "direct_curated",
- "repository": "https://github.com/da-luce/astroterm",
- "license": "astroterm (see upstream); star positions from its bundled catalog, truth cross-checked with astropy",
- "generation_method": "fixed_site_time_sky+independent_astropy_truth"
-}

@@ -1,7 +1,0 @@
-{
-  "type": "direct_curated",
-  "repository": "https://github.com/durdraw/durdraw",
-  "commit": "cf63d7445c00c5db1ee2dd28df8325649045b803",
-  "license": "ISC",
-  "generation_method": "procedural_temporal_artifact+deterministic_fault_injection+semantic_reference_verifier"
-}

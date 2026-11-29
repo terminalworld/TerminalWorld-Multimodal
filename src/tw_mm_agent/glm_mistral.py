@@ -5,7 +5,7 @@ key. ZCode keeps running its own model (``GLM-5.3-Flash``: its catalogue
 entry, reasoning levels and media budget, exactly as on Z.ai) and speaks
 OpenAI Chat Completions to the relay; the relay makes each request one
 Mistral accepts and each streamed answer one ZCode can read. Measured
-2026-11-02 (ZCode 0.16.9 captured offline, then Mistral):
+2026-11-02 (ZCode captured offline, then Mistral):
 
 * **Request.** ZCode sends ``thinking``, ``enable_thinking``,
   ``reasoning_effort`` and ``reasoning`` together. Mistral refuses the

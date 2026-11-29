@@ -318,7 +318,7 @@ class EpisodeRunner:
         if not self.resume_verify_only and not getattr(self.agent, "supports_resume", False):
             raise ValueError(
                 f"Agent provider {getattr(self.agent, 'provider', '?')!r} cannot "
-                "deliver a resume note (docs/resume.md lists the agents that can)"
+                "deliver a resume note (docs/getting-started.md lists the agents that can)"
             )
         expected_slug = agent_model_slug(self.agent)
         if run_dir.resolve().parent.name != expected_slug:
