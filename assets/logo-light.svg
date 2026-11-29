@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 604 72" width="520" height="62" role="img" aria-label="TerminalWorld Multimodal">
+  <g font-family="ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="700">
+    <text x="12" y="49" font-size="38" fill="#059669">&gt;_</text>
+    <text x="68" y="49" font-size="38" letter-spacing="-1" fill="#18181B">Terminal<tspan fill="#588157">World</tspan></text>
+    <text x="382" y="49" font-size="34" font-weight="600" letter-spacing="-0.5" fill="#059669">Multimodal</text>
+  </g>
+</svg>
