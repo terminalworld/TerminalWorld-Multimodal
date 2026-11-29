@@ -152,9 +152,9 @@ For the separate `antigravity_cli` adapter, sign in on the host with `agy`
 `~/.gemini/antigravity-cli/antigravity-oauth-token`. Set `TW_MM_AGY_LOGIN_FILE`
 to use another file and `TW_MM_AGY_BINARY` to point at the host binary. The
 image builder requires the release and SHA-256 recorded in
-[`antigravity_cli_config.py`](../src/tw_mm_agent/antigravity_cli_config.py)
-(currently `agy` 1.4.8). This adapter has an additional host-binary prerequisite;
-it cannot bootstrap from a Gemini API key. Check the setup before a task run:
+[`antigravity_cli_config.py`](../src/tw_mm_agent/antigravity_cli_config.py).
+This adapter has an additional host-binary prerequisite; it cannot bootstrap
+from a Gemini API key. Check the setup before a task run:
 
 ```bash
 tw-mm-run-antigravity-cli --preflight
