@@ -4,9 +4,17 @@ message: "If you use TerminalWorld Multimodal in your research, please cite it u
 type: dataset
 url: "https://terminalworld.ai/multimodal"
 repository-code: "https://github.com/terminalworld/TerminalWorld-Multimodal"
+doi: "10.48550/arXiv.2612.00173"
+identifiers:
+  - type: doi
+    value: "10.48550/arXiv.2612.00173"
+    description: "arXiv preprint (arXiv:2612.00173)"
+  - type: url
+    value: "https://arxiv.org/abs/2612.00173"
+    description: "arXiv abstract page"
 license: Apache-2.0
 version: "1.0.0"
-date-released: "2026-11-29"
+date-released: "2026-11-30"
 authors:
   - family-names: Chu
     given-names: Zhaoyang
