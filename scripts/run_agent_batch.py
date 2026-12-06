@@ -2,9 +2,9 @@
 
 This drives one of the single-task entry points (``tw-mm-run-codex``,
 ``tw-mm-run-codex-cli``, ``tw-mm-run-claude``, ``tw-mm-run-claude-cli``,
-``tw-mm-run-antigravity``, ``tw-mm-run-deepseek``, ``tw-mm-run-minimax``,
-``tw-mm-run-kimi``, ``tw-mm-run-grok``, ``tw-mm-run-glm``, ``tw-mm-run-mistral``,
-``tw-mm-run-muse``) once
+``tw-mm-run-antigravity``, ``tw-mm-run-antigravity-cli``, ``tw-mm-run-deepseek``,
+``tw-mm-run-minimax``, ``tw-mm-run-kimi``, ``tw-mm-run-grok``, ``tw-mm-run-glm``,
+``tw-mm-run-mistral``, ``tw-mm-run-muse``) once
 per task and adds the three things a plain loop cannot do on its own:
 
 1. **No repeated work.** A task is skipped when a previous run already
@@ -104,7 +104,7 @@ ATTEMPTED_AGENT_STATUSES = frozenset(
 # A provider quota that has run out is not a property of the task: every
 # remaining task in the batch will fail the same way, in seconds, having built
 # and torn down its whole environment for nothing. These substrings (matched
-# case-insensitively) identify that condition across the four providers.
+# case-insensitively) identify that condition across providers.
 QUOTA_EXHAUSTED_MARKERS = (
     # Claude subscription and API
     "hit your session limit",

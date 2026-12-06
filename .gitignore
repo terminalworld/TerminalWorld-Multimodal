@@ -5,6 +5,7 @@ __pycache__/
 *.orig
 /.venv/
 .pytest_cache/
+uv.lock
 
 # Run outputs stay local for now. Nothing under outputs/ ships: the frame
 # dumps and videos are large binaries git can never forget, and the ledger
